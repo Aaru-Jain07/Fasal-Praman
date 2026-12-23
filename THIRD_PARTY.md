@@ -4,6 +4,9 @@
 - **EZ-Tree** by Daniel Greenheck (MIT): tree shapes, leaf, bark, soil, rock and grass-tuft textures in `public/tex`
 - **Grass texture** from OpenGameArt via the three.js examples ([dark grass](http://opengameart.org/content/dark-grass), [CC BY 3.0](http://creativecommons.org/licenses/by/3.0/)), resized. Brick and wood textures come from the three.js examples.
 - **Weather** from [Open-Meteo](https://open-meteo.com)
+- **Satellite pictures** from NASA [GIBS](https://earthdata.nasa.gov/gibs), part of NASA EOSDIS
+- **Map** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
+- **Official alerts** from NDMA [SACHET](https://sachet.ndma.gov.in)
 - Wheat, roof, plaster and tin textures were made by us (`tools/`).
 
 ## three.js licence

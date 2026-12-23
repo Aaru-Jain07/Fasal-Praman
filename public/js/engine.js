@@ -5,6 +5,7 @@ export const SOURCES = {
   og: { t: 'PMFBY Revised Operational Guidelines', by: 'Ministry of Agriculture', u: 'https://pmfby.gov.in/pdf/Revised_Operational_Guidelines.pdf', k: 'official' },
   wild: { t: 'Committee report: wild animal attack and paddy inundation', by: 'PMFBY portal', u: 'https://pmfby.amnex.co.in/pmfby/pdf/committee_report_for_defining_modalities_of_croploss_by_wild_animal_attack.pdf', k: 'official' },
   mh: { t: 'Maharashtra crop insurance, order of 3 July 2026', by: 'The Wire, 21 Dec 2026', u: 'https://m.thewire.in/article/agriculture/maharashtras-crop-insurance-who-paid-who-gained-and-who-carries-the-drought', k: 'news' },
+  rates: { t: 'Revised relief rates, 7 Dec 2026', by: 'Prahaar, also reported by Sakal and News18 Marathi', u: 'https://www.prahaar.in/2026/12/07/maharashtra-farmer-crop-damage-compensation-new-rates-2026/', k: 'news' },
   sdrf: { t: 'New relief rates, Maharashtra GR of 7 Dec 2026', by: 'HumAinOne (independent guide)', u: 'https://humainone.in/maharashtra/nuksan-bharpai-new-rates-2026/', k: 'guide' }
 };
 export const RATES = { rainfed: 11000, irrigated: 22000, perennial: 30000 };   // rupees per hectare, loss above 33%

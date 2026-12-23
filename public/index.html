@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Fasal Praman, a crop-loss proof app for farmers. A realistic 3D farm below the Sahyadri hills is filmed through one night of hail as you scroll. Then a working app: say what happened in Marathi, Hindi or English, tap flattened squares, seal photos, see whether insurance or relief applies, and copy the report. Has a sign-in scene and a light command centre.">
 <meta name="description" content="Hail at night, proof by morning. Sealed photos, a damage count and a finished crop-loss report, and which door to use: insurance or relief.">
 <meta property="og:title" content="Fasal Praman"><meta property="og:description" content="Hail at night. Proof by morning."><meta name="theme-color" content="#fbf5e8">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Anek+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -70,7 +71,9 @@
  <div class="sheet" id="sheet"></div></div>
 
 <!-- ===================== COMMAND CENTRE ===================== -->
-<div id="console"><header class="top"><a class="logo" href="#hero"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#logo"/></svg>Fasal Praman</a><nav id="cnav" aria-label="Command centre"></nav><div class="r"><select id="role" aria-label="View as"></select><button type="button" class="snd" aria-label="Sound" aria-pressed="false"></button><select class="lang" aria-label="Language"><option value="mr">मराठी</option><option value="hi">हिंदी</option><option value="en">English</option></select><button type="button" class="link" id="out" data-t="c_out"></button></div></header><div id="cv" tabindex="-1"></div></div>
+<div id="console"><header class="top"><a class="logo" href="#hero"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#logo"/></svg>Fasal Praman</a><nav id="cnav" aria-label="Command centre"></nav><div class="r"><select id="role" aria-label="View as"></select><button type="button" id="palb" class="sq1" aria-label="Search" title="Ctrl K"></button><button type="button" class="snd" aria-label="Sound" aria-pressed="false"></button><select class="lang" aria-label="Language"><option value="mr">मराठी</option><option value="hi">हिंदी</option><option value="en">English</option></select><button type="button" class="link" id="out" data-t="c_out"></button></div></header>
+<div id="rmap" hidden></div><div id="pins" hidden></div><div id="grid3d" hidden><div class="sq" id="r-sq" role="group" aria-label="Field squares"></div></div><main id="cv" tabindex="-1"></main><button type="button" id="pnl" class="chip"></button><div id="rp" hidden></div></div>
+<div id="print" aria-hidden="true"></div>
 
 <!-- Bujji -->
 <div id="bujji"><div id="bub" role="dialog" aria-label="Bujji"><b>Bujji</b><div id="blog" aria-live="polite"></div><div class="chips" id="bch"></div><form id="bf"><input id="bi" autocomplete="off" aria-label="Ask Bujji"><button class="btn sm" aria-label="Send">→</button></form></div>

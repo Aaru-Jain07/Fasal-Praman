@@ -1,0 +1,6 @@
+// Works offline: pictures and the 3D library from cache first, code from the network first.
+const V = 'fp-3', CORE = ['./', 'css/site.css', 'js/app.js', 'js/console.js', 'js/engine.js', 'js/field.js', 'js/live.js', 'js/photo.js', 'js/qr.js', 'js/i18n.js', 'js/sound.js', 'js/world.js', 'js/post.js', 'vendor/three.min.js', 'tex/still_hero.jpg'];
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return; const put = r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); } return r; }; e.respondWith(/\/(tex|vendor)\//.test(u.pathname) ? caches.match(e.request).then(m => m || fetch(e.request).then(put)) : fetch(e.request).then(put).catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match('./')))); });
+self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.openWindow('./#sky')); });
