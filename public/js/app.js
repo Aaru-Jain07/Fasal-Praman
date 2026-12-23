@@ -26,7 +26,7 @@ let view = 'landing', last = performance.now(), dirty = true, reel = null, dawn 
 export const land = { cells: STORY.slice() };
 
 /* ---------- adaptive quality: measured from real frame times ---------- */
-function tune(dt) { dts.push(dt); if (dts.length < 50) return; const m = dts.sort((a, b) => a - b)[25]; dts = []; const n = m > .034 ? Math.max(.42, q * .8) : m < .0145 && q < 1 ? Math.min(1, q * 1.1) : q; if (Math.abs(n - q) > .01) { q = n; W.quality(q); } }
+function tune(dt) { if (dt >= .1 && !document.hasFocus()) return; dts.push(dt); if (dts.length < 50) return; const m = dts.sort((a, b) => a - b)[25]; dts = []; const n = m > .034 ? Math.max(.42, q * .8) : m < .0145 && q < 1 ? Math.min(1, q * 1.1) : q; if (Math.abs(n - q) > .01) { q = n; W.quality(q); } }
 
 function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now; if (document.hidden) return;
