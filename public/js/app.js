@@ -1,5 +1,6 @@
 // Landing film, sign-in scene, routing and the one render loop. The command centre lives in console.js.
 import * as E from './engine.js';
+import { createFilm, FILM } from './film.js';
 import { t, apply, setLang, getLang, onLang } from './i18n.js';
 import { AU, setSound, ambience, thunder, bell, whoosh, tone, click } from './sound.js';
 import { STORY, openConsole, closeConsole, initConsole, bujji } from './console.js';
@@ -26,12 +27,13 @@ let view = 'landing', last = performance.now(), dirty = true, reel = null, dawn 
 export const land = { cells: STORY.slice() };
 
 /* ---------- adaptive quality: measured from real frame times ---------- */
-function tune(dt) { if (dt >= .1 && !document.hasFocus()) return; dts.push(dt); if (dts.length < 50) return; const m = dts.sort((a, b) => a - b)[25]; dts = []; const n = m > .034 ? Math.max(.42, q * .8) : m < .0145 && q < 1 ? Math.min(1, q * 1.1) : q; if (Math.abs(n - q) > .01) { q = n; W.quality(q); } }
+function tune(dt) { if (W?.film) return; if (dt >= .1 && !document.hasFocus()) return; dts.push(dt); if (dts.length < 50) return; const m = dts.sort((a, b) => a - b)[25]; dts = []; const n = m > .034 ? Math.max(.42, q * .8) : m < .0145 && q < 1 ? Math.min(1, q * 1.1) : q; if (m > .045 && q < .7 && store.get('fp_view') !== 'live') return toFilm(); if (Math.abs(n - q) > .01) { q = n; W.quality(q); } }
 
 function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now; if (document.hidden) return;
   if (B.classList.contains('cin')) { cx += (mx - cx) * .3; cy += (my - cy) * .3; $('#cur').style.transform = `translate(${cx}px,${cy}px)`; }
   if (!W) { if (view === 'landing' && dirty) { readScroll(); dirty = false; } return; } const T = now / 1000;
+  if (W.film) { filmLoop(T, dt); return; }
   if (view === 'landing') {
     if (reel) reelFrame(T); else { if (dirty) { readScroll(); dirty = false; } if (!filmOn) return; const k = RM ? 1 : 1 - Math.exp(-dt * 3.4), kh = RM ? 1 : 1 - Math.exp(-dt * 2.6); for (let j = 0; j < 3; j++) { cam.p[j] = lerp(cam.p[j], tgt.p[j], k); cam.l[j] = lerp(cam.l[j], tgt.l[j], k); } cam.h = lerp(cam.h, tgt.h, kh); }
   } else if (view === 'signin') {
@@ -41,6 +43,13 @@ function loop(now) {
   W.S.pos = cam.p; W.S.look = cam.l; W.S.h = cam.h;
   const L = W.light(); if (view !== 'console' && !RM && L.storm > .8 && L.night > .8 && L.hail > .2 && (bolt -= dt) < 0) { bolt = 2.2 + Math.random() * 4; W.strike(); thunder(.5 + Math.random() * 1.6, .6); }
   const env = W.render(T, view === 'console' ? sd : dt, RM); ambience(env, view); if (view !== 'console' || !idle) tune(dt); if (view === 'landing') hud();
+}
+let fu = 0; // film mode: the same scenes, pre-rendered at full quality, for laptops and phones with a small graphics chip
+function filmLoop(T, dt) {
+  if (view === 'landing') { if (reel) { const s = W.reelTime(); if (s !== null) { reel.t = T - s; reelFrame(T); } else if ((reel.w = (reel.w || 0) + dt) > 4) endReel(); if (reel) W.S.at = { k: 'reel' }; } if (!reel) { if (dirty) { readScroll(); dirty = false; } if (!filmOn) return; fu = RM ? tgt.u : lerp(fu, tgt.u, 1 - Math.exp(-dt * 4.2)); if (Math.abs(fu - tgt.u) < .002) fu = tgt.u; const i = Math.min(ST.length - 2, fu | 0); cam.h = lerp(ST[i].h, ST[i + 1].h, fu - i); W.S.at = { k: 'land', u: fu }; W.shift((mx / innerWidth - .5), (my / innerHeight - .5)); } }
+  else if (view === 'signin') { cam.h = SIGN.h; W.S.at = { k: 'sign' }; W.shift((mx / innerWidth - .5), (my / innerHeight - .5)); } else { sd += dt; if (sd < .031) return; const f = consoleCam && consoleCam(T, sd); sd = 0; if (!f) return; W.shift(0, 0); }
+  W.S.h = cam.h; const L = W.light(); if (view === 'landing' && !reel && !RM && L.storm > .8 && L.night > .8 && L.hail > .2 && (bolt -= dt) < 0) { bolt = 2.2 + Math.random() * 4; W.strike(); thunder(.5 + Math.random() * 1.6, .6); }
+  ambience(W.render(T, dt, RM), view); if (view === 'landing') hud();
 }
 let consoleCam = null; export const setConsoleCam = f => { consoleCam = f; idle = false; }; export { cam };
 
@@ -56,13 +65,13 @@ $('#ticks').innerHTML = Array.from({ length: 72 }, (_, i) => { const a = i / 72 
 const films = $$('section.film'), dock = $$('#dock a');
 function readScroll() {
   const vh = innerHeight; let i = 0, f = 0; films.forEach((s, k) => { const r = s.getBoundingClientRect(); if (r.top <= vh * .5) { i = k; f = clamp((vh * .5 - r.top) / r.height, 0, 1); } });
-  const j = Math.min(i + 1, ST.length - 1), k = RM ? +(f > .8) : ss(.58, 1, f), a = ST[i], b = ST[j]; for (let n = 0; n < 3; n++) { tgt.p[n] = lerp(a.p[n], b.p[n], k); tgt.l[n] = lerp(a.l[n], b.l[n], k); } tgt.h = lerp(a.h, b.h, k);
+  const j = Math.min(i + 1, ST.length - 1), k = RM ? +(f > .8) : ss(.58, 1, f), a = ST[i], b = ST[j]; for (let n = 0; n < 3; n++) { tgt.p[n] = lerp(a.p[n], b.p[n], k); tgt.l[n] = lerp(a.l[n], b.l[n], k); } tgt.h = lerp(a.h, b.h, k); tgt.u = Math.min(ST.length - 1, i + k);
   const end = films.at(-1).getBoundingClientRect().bottom; filmOn = end > 0; B.classList.toggle('offfilm', end < vh * .5); B.classList.toggle('cin', end > vh * .35 && view === 'landing');
-  dock.forEach((d, n) => d.classList.toggle('on', n === (k > .5 ? j : i)));
+  B.dataset.act = k > .5 ? j : i; dock.forEach((d, n) => d.classList.toggle('on', n === (k > .5 ? j : i)));
 }
 addEventListener('scroll', () => { dirty = true; if (reel && scrollY > 4) endReel(); }, { passive: true });
 addEventListener('resize', () => { if (W && view !== 'console') W.resize(innerWidth, innerHeight); dirty = true; });
-addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; if (!W || view === 'console') return; W.pointer(mx / innerWidth * 2 - 1, 1 - my / innerHeight * 2); const g = B.classList.contains('cin') && W.ground(); $('#cur span').textContent = g && Math.abs(g[0]) < 36 && Math.abs(g[1]) < 36 ? `${(19.9975 - g[1] * 9e-6).toFixed(5)} N, ${(73.7898 + g[0] * 9.6e-6).toFixed(5)} E` : ''; $('#cur').classList.toggle('big', !!e.target.closest?.('a,button,select')); }, { passive: true });
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; if (!W || view === 'console') return; if (W.film) { $('#cur').classList.toggle('big', !!e.target.closest?.('a,button,select')); return; } W.pointer(mx / innerWidth * 2 - 1, 1 - my / innerHeight * 2); const g = B.classList.contains('cin') && W.ground(); $('#cur span').textContent = g && Math.abs(g[0]) < 36 && Math.abs(g[1]) < 36 ? `${(19.9975 - g[1] * 9e-6).toFixed(5)} N, ${(73.7898 + g[0] * 9.6e-6).toFixed(5)} E` : ''; $('#cur').classList.toggle('big', !!e.target.closest?.('a,button,select')); }, { passive: true });
 $$('.mag').forEach(b => { b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .22}px)`; }); b.addEventListener('pointerleave', () => { b.style.transform = ''; }); });
 // headings decode in; Indic text is left whole so conjuncts never break
 const CH = '0123456789ABCDEF#%'; const scr = e => { const x = t(e.dataset.t); clearInterval(e._i); e.textContent = x; if (RM || getLang() !== 'en') return; let p = 0; e.setAttribute('aria-label', x); e._i = setInterval(() => { p += 1.6; if (p >= x.length) { clearInterval(e._i); e.textContent = x; return; } e.textContent = [...x].map((c, i) => i < p || c === ' ' ? c : CH[Math.random() * CH.length | 0]).join(''); }, 24); };
@@ -70,13 +79,13 @@ const scrO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecti
 
 /* ---------- opening film: a camera tour over the same farm ---------- */
 const seen = () => { try { return sessionStorage.getItem('fp_reel'); } catch (e) { return 1; } };
-function startReel() { try { sessionStorage.setItem('fp_reel', 1); } catch (e) { } reel = { t: null, i: -1 }; B.classList.add('reel'); if (navigator.userActivation?.hasBeenActive && store.get('fp_snd') !== 0) setSound(true); }
+function startReel() { W.reelPlay?.(); try { sessionStorage.setItem('fp_reel', 1); } catch (e) { } reel = { t: null, i: -1 }; B.classList.add('reel'); if (navigator.userActivation?.hasBeenActive && store.get('fp_snd') !== 0) setSound(true); }
 function word(w) { const e = $('#rw'); e.className = 'out'; setTimeout(() => { e.textContent = w; e.style.fontSize = ''; let s = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > innerWidth * .92 && s > 26) e.style.fontSize = (s *= .93) + 'px'; e.className = ''; void e.offsetWidth; e.className = 'in'; }, reel.i ? 190 : 0); }
 function reelFrame(T) {
   reel.t ??= T; let e = T - reel.t; for (let i = 0; i < SHOTS.length; i++) { const s = SHOTS[i]; if (e < s.d) { const k = e / s.d, m = i === 3 ? ease(k) : .5 * ease(k) + .5 * (1 - (1 - k) ** 2); for (let j = 0; j < 3; j++) { cam.p[j] = lerp(s.a[j], s.b[j], m); cam.l[j] = lerp(s.al[j], s.bl[j], m); } cam.h = s.h; if (reel.i !== i) { reel.i = i; word(s.w[getLang()]); if (s.cut) { W.strike(); thunder(.05, .9); } else if (i) whoosh(); } return; } e -= s.d; }
   if (reel.i !== 9) { reel.i = 9; $('#rw').className = 'out'; $('#endcard').classList.add('on'); bell(); } if (e > 3.2) endReel();
 }
-function endReel() { if (!reel) return; reel = null; B.classList.remove('reel'); $('#endcard').classList.remove('on'); cam.p = [...ST[0].p]; cam.l = [...ST[0].l]; cam.h = 16.5; dirty = true; setTimeout(() => $$('.scr').forEach(e => scrO.observe(e)), 200); }
+function endReel() { if (!reel) return; W.reelStop?.(); fu = 0; reel = null; B.classList.remove('reel'); $('#endcard').classList.remove('on'); cam.p = [...ST[0].p]; cam.l = [...ST[0].l]; cam.h = 16.5; dirty = true; setTimeout(() => $$('.scr').forEach(e => scrO.observe(e)), 200); }
 $('#skip').onclick = endReel; $('#rsnd').onclick = () => setSound(!AU.on); $$('#reelui [data-l]').forEach(b => { b.onclick = () => { setLang(b.dataset.l); if (reel && reel.i < 9 && reel.i >= 0) $('#rw').textContent = SHOTS[reel.i].w[b.dataset.l]; }; });
 addEventListener('wheel', () => reel && endReel(), { passive: true }); addEventListener('touchmove', () => reel && endReel(), { passive: true }); addEventListener('keydown', e => { if (reel && ['Escape', ' ', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key) && !e.target.closest('button')) endReel(); });
 AU.cb.push(on => { $$('.snd').forEach(b => b.setAttribute('aria-pressed', on)); }); $$('.snd').forEach(b => { b.onclick = () => setSound(!AU.on); });
@@ -146,7 +155,7 @@ async function submitSI(e) {
   if (S.make) { if (!v('si-name')) return fail('e_name'); if (pw.length < 8) return fail('e_pass'); if (us[em]) return fail('e_dup'); const salt = newCode() + em, u = { id: em, name: v('si-name'), role: S.role, salt, h: await hash(pw, salt) }; us[em] = u; store.set('fp_users', us); return enter({ id: u.id, name: u.name, role: u.role }, true); }
   const u = us[em]; if (!u || !u.h || await hash(pw, u.salt) !== u.h) return fail('e_no'); enter({ id: u.id, name: u.name, role: u.role });
 }
-function enter(u, fresh) { const usr = { id: u.id, name: u.name, role: u.role }; store.set('fp_me', usr); const go = () => { $('#sheet').classList.remove('gone'); openConsole(usr, fresh); location.hash = '#today'; }; bell(); if (W && !RM && view === 'signin') { $('#sheet').classList.add('gone'); W.diyas(14); dawn = { t: performance.now() / 1000, f: go }; } else go(); }
+function enter(u, fresh) { const usr = { id: u.id, name: u.name, role: u.role }; store.set('fp_me', usr); const go = () => { $('#sheet').classList.remove('gone'); openConsole(usr, fresh); location.hash = '#today'; }; bell(); if (W && !W.film && !RM && view === 'signin') { $('#sheet').classList.add('gone'); W.diyas(14); dawn = { t: performance.now() / 1000, f: go }; } else go(); }
 $('#sheet').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const S = SI; if (b.dataset.m) { S.mode = b.dataset.m; S.code = null; sheet(); } else if (b.dataset.role) keep(() => { S.role = b.dataset.role; sheet(); }); else if (b.dataset.a === 'eye') { const i = b.previousElementSibling, h = i.type === 'password'; i.type = h ? 'text' : 'password'; b.textContent = t(h ? 'hide' : 'show'); } else if (b.dataset.a === 'make') keep(() => { S.make = !S.make; sheet(); }); else if (b.dataset.a === 'back') { S.code = S.reset = null; sheet(); } else if (b.dataset.a === 'forgot') { const em = $('#si-em').value.trim().toLowerCase(), u = (store.get('fp_users') || {})[em]; if (!u) return fail('e_no'); Object.assign(S, { reset: em, code: newCode(), exp: Date.now() + 6e5, tries: 0 }); sheet(); } });
 $('#sheet').addEventListener('input', e => { lit = Math.min(14, lit + 1); W?.diyas(lit); $('#sheet').style.setProperty('--lit', lit / 14); tone(392 * [1, 1.125, 1.25, 1.5, 1.667][lit % 5], .05, .3); const m = e.target.closest('label')?.querySelector('.meter i'); if (m) m.style.width = strength(e.target.value) * 25 + '%'; });
 $('#sheet').addEventListener('keyup', e => { const c = e.target.closest('label')?.querySelector('[data-caps]'); if (c && e.getModifierState) c.hidden = !e.getModifierState('CapsLock'); });
@@ -166,14 +175,24 @@ route.first = true; addEventListener('hashchange', route);
 $$('select.lang').forEach(s => { s.onchange = () => setLang(s.value); }); onLang(() => { drawLanding(); if (view === 'signin') keep(() => sheet()); if (view === 'console') openConsole.show(); });
 
 /* ---------- boot ---------- */
+// which picture: live 3D on a strong graphics chip, the film everywhere else. ?view=live or ?view=film decides by hand and is remembered.
+function pickView() {
+  const u = new URLSearchParams(location.search).get('view'); if (u === 'live' || u === 'film') store.set('fp_view', u); const s = store.get('fp_view'); if (s === 'live' || s === 'film') return s;
+  if (RM || matchMedia('(hover:none) and (pointer:coarse)').matches) return 'film';
+  try { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return /NVIDIA|GeForce|Radeon RX|Radeon Pro|Arc|Apple M\d/i.test(n) ? 'live' : 'film'; } catch (e) { return 'film'; }
+}
+const bar = (p) => { $('#bn').textContent = Math.round(p * 100) + '%'; $('#bb').style.width = p * 100 + '%'; };
+async function toFilm() { if (toFilm.on) return; toFilm.on = 1; const w = await createFilm($('#fl'), {}); const o = W; W = w; B.classList.add('filmed'); w.setDamage(land.cells); w.resize(innerWidth, innerHeight); dirty = true; if (view === 'console') openConsole.show(); try { o.renderer.dispose(); } catch (e) { } }
+$('#viewsw').onclick = () => { const n = W?.film ? 'live' : 'film'; store.set('fp_view', n); location.href = location.pathname; };
 async function boot() {
   initConsole({ land }); document.documentElement.lang = getLang(); apply(); $$('select.lang').forEach(s => { s.value = getLang(); }); drawLanding(); cheatInit(); route(); requestAnimationFrame(loop);
   const done = () => { if (!B.classList.contains('booting')) return; B.classList.remove('booting'); if (W && view === 'landing' && !RM && !seen() && !location.hash) startReel(); else $$('.scr').forEach(e => scrO.observe(e)); };
   const fs = setTimeout(done, 20000);
   try {
+    if (pickView() === 'film') { B.classList.add('filmed'); W = await createFilm($('#fl'), { onProgress: bar, reel: !location.hash && !RM && !seen() }); W.setDamage(land.cells); W.resize(innerWidth, innerHeight); if (view === 'console') openConsole.show(); clearTimeout(fs); return done(); }
     const { createWorld } = await import('./world.js'); const w = await createWorld($('#gl'), { onProgress: (p, k) => { $('#bn').textContent = Math.round(p * 100) + '%'; $('#bb').style.width = p * 100 + '%'; } });
     w.setDamage(land.cells); W = w; W.resize(innerWidth, innerHeight); if (view !== 'console') { W.S.pos = cam.p; W.S.look = cam.l; W.S.h = cam.h; W.render(0, 0); } else openConsole.show(); if ((navigator.hardwareConcurrency || 8) <= 4) { q = .75; W.quality(q); }
   } catch (e) { console.warn('3D is off, using photos instead:', e.message); W = null; B.classList.add('nogl'); }
   clearTimeout(fs); done();
 }
-boot(); window.__fp = { get W() { return W; }, cam, E, end: endReel };
+boot(); window.__fp = { get W() { return W; }, cam, E, ST, SHOTS, SIGN, FILM, end: endReel };

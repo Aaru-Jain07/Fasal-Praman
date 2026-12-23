@@ -12,6 +12,6 @@
       { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
       { "key": "Permissions-Policy", "value": "geolocation=(self), camera=(self), microphone=(self)" }
     ] },
-    { "source": "/(tex|vendor)/(.*)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" } ] }
+    { "source": "/(tex|vendor|film)/(.*)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" } ] }
   ]
 }

@@ -51,6 +51,13 @@ flowchart LR
   E --> V[Officer checks the seal]
 ```
 
+## Two ways to draw the same farm
+
+- **Live 3D** on strong graphics cards: three.js, with wind, reflections, mist and wheat that parts under the pointer.
+- **Film mode** everywhere else: the same scenes, rendered ahead of time by the same engine at full quality, then played on a plain 2D canvas. Marked squares still flatten on the wheat, because each picture exists standing and flattened.
+
+The site picks one from the graphics chip. `?view=live` or `?view=film` chooses by hand, and so does the link in the footer. `tools/film/render.cjs` makes the pictures again.
+
 ## Two command centres
 
 | Farmer | Village officer |
@@ -84,7 +91,7 @@ No AI decides anything here. `public/js/engine.js` is plain rules, and the same 
 | Door check with sources and the date we checked them | A rule table for every state. Outside Maharashtra it gives the general PMFBY rule |
 | Live hourly weather when location is allowed | Official IMD station data |
 | Phone-code and email sign-in, stored in one browser | Real SMS, a server, sync between devices |
-| Runs without WebGL, using still images | Hail warnings by SMS (shown in the film, marked as planned) |
+| Smooth on small laptops and phones: the film mode below | Hail warnings by SMS (shown in the film, marked as planned) |
 
 - The seal shows a record was not changed **after** sealing. It does not prove where a photo was taken.
 - The 26-sentence test is a regression set we wrote ourselves, not field accuracy.
@@ -122,6 +129,8 @@ public/js/qr.js        QR maker
 public/js/console.js   both command centres
 public/js/app.js       landing, sign-in, routing
 public/js/world.js     the 3D district (three.js)
+public/js/film.js      film mode: scenes on a 2D canvas
+public/js/daylight.js  light for every hour of the day
 public/js/post.js      ambient occlusion, mist, bloom, ACES tone mapping
 api/alerts.js          Vercel function for SACHET alerts
 public/js/i18n.js      Marathi, Hindi, English

@@ -2,6 +2,7 @@
 // Units are metres. -z is west (towards the Sahyadri), +x is north. Everything here is decoration: no text lives in 3D.
 import * as T from '../vendor/three.min.js';
 import { createPost } from './post.js';
+import { light } from './daylight.js';
 
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -10,24 +11,6 @@ export const FIELD = 35;                 // half size of the wheat field: 70 m x
 export const HOUSE = [22, -54];
 export const POND = { x: 60, z: 6, a: 15, b: 22, y: -.42 };           // farm pond (shet-tale): half sizes and water level
 const pondF = (x, z) => Math.pow(Math.abs(x - POND.x) / POND.a, 3.2) + Math.pow(Math.abs(z - POND.z) / POND.b, 3.2);
-
-/* ---------- the day: hour -> light (26.2 = 02:12 next morning) ---------- */
-const DAY = [
-  { h: 16.5, top: [.10, .24, .56], hor: [.80, .52, .27], sun: [4.8, 2.9, 1.4], el: .155, az: -2.72, storm: .06, night: 0, hail: 0, wet: 0, exp: 1 },
-  { h: 18.6, top: [.10, .125, .20], hor: [.46, .27, .19], sun: [2.3, 1.05, .5], el: .035, az: -2.6, storm: .66, night: .12, hail: 0, wet: 0, exp: 1.55 },
-  { h: 20.6, top: [.030, .038, .066], hor: [.10, .09, .115], sun: [.16, .20, .32], el: .8, az: 1.0, storm: .85, night: .85, hail: 0, wet: .1, exp: 1.7 },
-  { h: 24.6, top: [.022, .028, .046], hor: [.062, .072, .10], sun: [.20, .25, .40], el: .8, az: 1.0, storm: 1, night: 1, hail: .3, wet: .6, exp: 3.6 },
-  { h: 26.2, top: [.022, .028, .046], hor: [.066, .076, .105], sun: [.22, .27, .42], el: .8, az: 1.0, storm: 1, night: 1, hail: 1, wet: 1, exp: 4.2 },
-  { h: 27.6, top: [.020, .028, .050], hor: [.060, .070, .10], sun: [.24, .30, .46], el: .8, az: 1.0, storm: .55, night: 1, hail: 0, wet: 1, exp: 2.7 },
-  { h: 29.6, top: [.13, .18, .32], hor: [.62, .40, .36], sun: [.7, .40, .32], el: .03, az: .55, storm: .30, night: .30, hail: 0, wet: 1, exp: 1.35 },
-  { h: 30.4, top: [.13, .27, .55], hor: [.76, .53, .38], sun: [3.4, 2.1, 1.3], el: .17, az: .6, storm: .16, night: 0, hail: 0, wet: .85, exp: 1.3 },
-  { h: 33.5, top: [.075, .22, .56], hor: [.50, .60, .70], sun: [4.6, 4.0, 3.2], el: .62, az: .8, storm: .05, night: 0, hail: 0, wet: .3, exp: 1.12 }];
-export function light(h) {
-  let i = 0; while (i < DAY.length - 2 && h > DAY[i + 1].h) i++;
-  const a = DAY[i], b = DAY[i + 1], f = sst(a.h, b.h, h), m = k => a[k].map((v, j) => lerp(v, b[k][j], f)), n = k => lerp(a[k], b[k], f);
-  const el = n('el'), az = n('az');
-  return { top: m('top'), hor: m('hor'), sun: m('sun'), dir: [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)], storm: n('storm'), night: n('night'), hail: n('hail'), wet: n('wet'), exp: n('exp'), flat: sst(24.8, 26.9, h), ice: sst(25.6, 26.6, h) * (1 - sst(30.6, 32.4, h)) };
-}
 
 /* ---------- shared uniforms + one sky function used by the dome AND the haze, so distance always melts into the right sky ---------- */
 const U = { uT: { value: 0 }, uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uSunC: { value: new T.Color() }, uSunD: { value: new T.Vector3(0, 1, 0) }, uStorm: { value: 0 }, uNight: { value: 0 }, uWet: { value: 0 }, uFlat: { value: 0 }, uFlash: { value: 0 }, uCur: { value: new T.Vector3() }, uDmg: { value: null }, uCam: { value: new T.Vector3() }, uCan: { value: null }, uLod: { value: null }, uDirt: { value: null }, uGrass: { value: null }, uRock: { value: null }, uDirtN: { value: null }, uCaT: { value: 0 }, uBolt: { value: new T.Vector2(0, 0) } };
@@ -362,7 +345,7 @@ export async function createWorld(canvas, { onProgress = () => { }, base = '' } 
       torch.intensity = st.torch * 260; torch.position.copy(cam.position).add(new T.Vector3(.25, -.25, 0)); torch.target.position.set(cur.x, .2, cur.z); torch.target.updateMatrixWorld();
       W.win.emissiveIntensity = E.night * 2.1; lamp.intensity = E.night * (26 + st.diya * 6) * (.94 + .06 * Math.sin(t * 9)); diyas.forEach((d, i) => { d.visible = i < st.diya; if (d.visible) d.children[1].scale.setScalar(.40 + .05 * Math.sin(t * 8 + i * 2)); });
       const rn = clamp((E.storm - .5) * 2, 0, 1) * clamp(E.night * 1.3 - .1, 0, 1); wx.rain.visible = rn > .02; wx.hail.visible = E.hail > .02; for (const o of [wx.rain, wx.hail]) { o.material.uniforms.uC.value.set(cam.position.x + f.x * 9, 0, cam.position.z + f.z * 9); o.material.uniforms.uPx.value = st.H * R.getPixelRatio() / 900 * 4; } wx.rain.material.uniforms.uA.value = rn; wx.hail.material.uniforms.uA.value = E.hail; wx.ice.visible = E.ice > .02; wx.uI.value = E.ice;
-      if (Math.abs(S.h - envH) > .3 && t - lastEnv > .5) { envH = S.h; lastEnv = t; const old = env; env = pm.fromScene(envS, 0, .1, 10); scene.environment = env.texture; scene.environmentIntensity = .34; old && old.dispose(); }
+      if (Math.abs(S.h - envH) > .3 && (S.force || t - lastEnv > .5)) { envH = S.h; lastEnv = t; const old = env; env = pm.fromScene(envS, 0, .1, 10); scene.environment = env.texture; scene.environmentIntensity = .34; old && old.dispose(); }
       R.info.reset(); bd.visible = E.night < .5 && E.storm < .5;
       // which techniques run depends on how fast this machine is
       const near2 = Math.hypot(S.pos[0] - POND.x, S.pos[2] - POND.z), pv = new T.Vector3(POND.x, 0, POND.z).project(cam), see = pv.z < 1 && Math.abs(pv.x) < 1.9 && Math.abs(pv.y) < 1.9 && near2 < 190, rf = see && st.q > .55; pd.water.material.uniforms.uOn.value = rf ? 1 : 0;
