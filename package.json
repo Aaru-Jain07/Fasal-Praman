@@ -6,7 +6,7 @@
   "description": "Hail at night. Proof by morning. Crop-loss proof for farmers.",
   "scripts": {
     "start": "python dev_server.py",
-    "test": "node --test test/engine.test.mjs test/field.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "test:e2e": "node test/e2e.cjs"
   }
 }
