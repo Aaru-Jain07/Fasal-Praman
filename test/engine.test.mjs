@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict'; import test from 'node:test';
+import * as E from '../public/js/engine.js';
+test('26 labelled sentences', () => { const b = E.runBench(); for (const r of b.rows) if (!r.ok) console.log(r.s, r.want, r.got); assert.equal(b.ok, b.rows.length); });
+test('quotes are the exact words', () => { for (const [s] of E.BENCH) for (const f of E.extract(s)) assert.equal(s.slice(f.at, f.at + f.quote.length), f.quote); });
+test('an hour without am/pm/night is not guessed', () => { assert.ok(!E.extract('Hail at 2, wheat').some(f => f.k === 'time')); });
+test('72-hour clock', () => { const n = 1e12; assert.equal(E.clock(n, n).txt, '72:00'); assert.equal(E.clock(n - 71.5 * 36e5, n).state, 'red'); assert.equal(E.clock(n - 73 * 36e5, n).state, 'over'); });
+test('doors: Maharashtra hail goes to relief above 33%', () => { const d = E.doors({ state: 'mh', cause: 'hail', pct: 46, acres: 1.2, crop: 'wheat', hours: 5 }); assert.equal(d.best, 'relief'); assert.equal(d.ins.s, 'check'); assert.equal(d.rel.amount, Math.round(1.2 * .404686 * 22000)); });
+test('doors: exactly 33% is not above 33%', () => { assert.equal(E.doors({ state: 'mh', pct: 33, acres: 1 }).rel.s, 'closed'); });
+test('doors: another state, local calamity, in time and late', () => { assert.equal(E.doors({ state: 'other', cause: 'hail', pct: 20, hours: 5 }).ins.s, 'open'); assert.equal(E.doors({ state: 'other', cause: 'hail', hours: 80 }).ins.s, 'late'); assert.equal(E.doors({ state: 'other', cause: 'rain', harvested: 15 }).ins.s, 'closed'); assert.equal(E.doors({ state: 'other', cause: 'hail', insured: false }).ins.s, 'closed'); });
+test('chain: any edit is caught at the right link', async () => { let c = []; for (const d of [{ a: 1 }, { b: 'गहू' }, { c: [1, 2] }]) c = await E.link(c, 'x', d); assert.ok((await E.verify(c)).ok); const t = structuredClone(c); t[1].data.b = 'कांदा'; assert.deepEqual(await E.verify(t), { ok: false, at: 1 }); const u = [c[0], c[2]]; assert.equal((await E.verify(u)).ok, false); });
+test('weather check', () => { const t = 1e12; assert.equal(E.weatherCheck([{ t, mm: 38, gust: 54, code: 99 }], t).s, 'hail'); assert.equal(E.weatherCheck([{ t, mm: 0, code: 0 }], t).s, 'dry'); assert.equal(E.weatherCheck([], t).s, 'none'); });
