@@ -11,7 +11,7 @@ export function createPost(R) {
   const main = rt({ samples: 4, depthBuffer: true }); main.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType);
   const aoT = rt({ type: T.UnsignedByteType }), voT = rt(), bl = Array.from({ length: 5 }, () => rt()), up = Array.from({ length: 4 }, () => rt()), M4 = () => new T.Matrix4();
   // 04 ambient occlusion: 12 taps on a spiral, normals rebuilt from depth
-  const ao = S(COM + `void main(){vec3 p=vp(v);if(-p.z>150.){gl_FragColor=vec4(1.);return;}vec2 e=1./uR;vec3 a=vp(v+vec2(e.x,0.))-p,b=p-vp(v-vec2(e.x,0.)),c=vp(v+vec2(0.,e.y))-p,d=p-vp(v-vec2(0.,e.y));
+  const ao = S(COM + `vec2 v0(){return v;}void main(){vec2 v=(floor(v0()*uR+.25)+.5)/uR;/* on a pixel centre: halfway between two pixels draws dark bands */vec3 p=vp(v);if(-p.z>150.){gl_FragColor=vec4(1.);return;}vec2 e=1./uR;vec3 a=vp(v+vec2(e.x,0.))-p,b=p-vp(v-vec2(e.x,0.)),c=vp(v+vec2(0.,e.y))-p,d=p-vp(v-vec2(0.,e.y));
     vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));float r=clamp(.55-p.z*.018,.5,2.2),ph=ign(gl_FragCoord.xy)*6.283,o=0.;float px=r*uIP[1][1]>0.?r/(-p.z*uIP[1][1]*2.):.01;
     for(int i=0;i<12;i++){float k=(float(i)+.5)/12.,t=ph+float(i)*2.4;vec2 u=v+vec2(cos(t)*uR.y/uR.x,sin(t))*px*k;vec3 q=vp(u)-p;float l=length(q);o+=max(0.,dot(n,q)/max(l,.001)-.12)*smoothstep(r*1.6,r*.3,l);}
     gl_FragColor=vec4(vec3(clamp(1.-o/12.*2.1,0.,1.)),1.);}`, { tD: null, uIP: M4(), uCW: M4(), uR: new T.Vector2(), uT: 0 });

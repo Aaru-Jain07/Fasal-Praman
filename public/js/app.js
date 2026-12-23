@@ -3,7 +3,7 @@ import * as E from './engine.js';
 import { createFilm, FILM } from './film.js';
 import { t, apply, setLang, getLang, onLang } from './i18n.js';
 import { AU, setSound, ambience, thunder, bell, whoosh, tone, click, setNear } from './sound.js';
-import { STORY, tourSeen, openConsole, closeConsole, initConsole, bujji } from './console.js';
+import { STORY, openConsole, closeConsole, initConsole, bujji } from './console.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], B = document.body;
 const RM = matchMedia('(prefers-reduced-motion:reduce)').matches, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k;
 const ss = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, ease = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
@@ -165,7 +165,7 @@ $('#sheet').addEventListener('keyup', e => { const c = e.target.closest('label')
 const CV = ['today', 'sky', 'state', 'board', 'reports', 'space', 'papers', 'rules', 'village', 'queue', 'route', 'storm', 'ledger', 'report', 'new'];
 function route() {
   let h = location.hash.slice(1); if (h === 'bujji-open') { history.replaceState(null, '', '#features'); return bujji(true); }
-  if (h === 'demo' || h === 'tour') { openConsole({ id: 'demo', name: 'Ramesh Patil', role: 'farmer', demo: true }, false, h === 'tour' || !tourSeen()); h = 'today'; history.replaceState(null, '', '#today'); }
+  if (h === 'demo' || h === 'tour') { openConsole({ id: 'demo', name: 'Ramesh Patil', role: 'farmer', demo: true }, false, h === 'tour'); h = 'today'; history.replaceState(null, '', '#today'); }
   let nv = CV.includes(h) || h.startsWith('v-') ? 'console' : h === 'signin' ? 'signin' : 'landing'; const me = store.get('fp_me'); if (nv === 'console' && !openConsole.user) me ? openConsole(me) : openConsole({ id: 'demo', name: 'Ramesh Patil', role: 'farmer', demo: true });
   const ch = nv !== view || route.first; route.first = false; view = nv; B.dataset.view = nv; B.classList.toggle('cin', nv !== 'console'); if (nv !== 'landing' && reel) endReel(); dawn = null;
   if (nv === 'console') { if (ch && W) { W.resize(innerWidth, innerHeight); if (route.n) { cam.p = [120, 70, 150]; cam.l = [0, 0, -20]; } } route.n = 1; openConsole.show(h); scrollTo(0, 0); return; }

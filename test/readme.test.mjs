@@ -9,3 +9,6 @@ test('README matches the project', () => {
   for (const v of Object.values(E.RATES)) assert.ok(R.includes('₹' + v.toLocaleString('en-IN')), 'relief rate ' + v);
   for (const [, f] of R.matchAll(/src="(docs\/[^"]+)"/g)) assert.ok(existsSync(f), f); for (const f of readdirSync('public/js')) assert.ok(R.includes('public/js/' + f), f + ' is missing from the file list');
 });
+test('film pictures and their address match', async () => { // otherwise a returning visitor sees old pictures under new videos
+  const { createRequire } = await import('node:module'), v = createRequire(import.meta.url)('../tools/film/stamp.cjs'); assert.ok(rd('public/js/film.js', 'utf8').includes(`VER = '${v}'`), 'run: node tools/film/stamp.cjs'); assert.ok(rd('public/sw.js', 'utf8').includes('f000.webp?v=' + v));
+});

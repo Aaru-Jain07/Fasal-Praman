@@ -8,8 +8,8 @@
 
 [![CI](https://github.com/Aaru-Jain07/Fasal-Praman/actions/workflows/ci.yml/badge.svg)](https://github.com/Aaru-Jain07/Fasal-Praman/actions/workflows/ci.yml)
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
-![Rule tests](https://img.shields.io/badge/rule%20tests-22-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-75-b8410e?style=for-the-badge)
+![Rule tests](https://img.shields.io/badge/rule%20tests-23-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-91-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -26,7 +26,7 @@
 | | |
 |---|---|
 | **What it is** | A website that turns the first hours after a crop loss into proof. The farmer says what happened in their own words, marks the flattened squares, takes four photos and gets a sealed report. The village officer gets a desk to check and visit those reports. |
-| **Try it** | https://fasal-praman.vercel.app → **Open the demo**. No sign-up. A 12-step [guided tour](https://fasal-praman.vercel.app/#tour) starts by itself. |
+| **Try it** | https://fasal-praman.vercel.app → **Open the demo**. No sign-up. A [guided tour](https://fasal-praman.vercel.app/#tour) starts every time, and a second one starts when you switch to **Village officer**. |
 | **Why now** | In 2026-27 Maharashtra pays crop insurance once, on the final yield of the area. A claim for one hail-hit field may not be paid. Disaster relief can pay, but it needs a panchnama and a loss above 33%. Farmers need to know which door is open, and arrive with proof. |
 | **What is new** | It answers **"which door?"** with the rule and its source beside the answer · the seal catches any later edit · neighbouring farms back each other up · anyone can check the signed QR card without a login |
 | **Real connections** | Open-Meteo weather · live hail risk for 35 district towns · NASA satellite pictures · NDMA official alerts · OpenStreetMap · Google Maps routes · WhatsApp |
@@ -36,7 +36,7 @@
 ## ▶ Judge's 5-minute tour
 
 1. **The night.** Scroll the landing page: one field, from 16:30 through the 02:14 hail to the finished report at 09:30. Click once for sound.
-2. **Open the demo.** Bujji the scarecrow takes you through the sample village in 12 steps, first as the farmer and then as the officer. Press **Next**, or **Play by itself**. [Start it here](https://fasal-praman.vercel.app/#tour). To explore alone, press **Skip** and follow the steps below.
+2. **Open the demo.** Bujji the scarecrow explains the sample village: 9 steps as the farmer, then 9 steps as the village officer. Switching the menu to **Village officer** starts the officer tour directly. Press **Next**, or **Play by itself**. [Start it here](https://fasal-praman.vercel.app/#tour). To explore alone, press **Skip** and follow the steps below.
 3. **Replay the night.** Drag through the storm hour by hour.
 4. **Continue → Count.** Drag over the squares. The wheat goes down under your pointer and the percentage follows.
 5. **Photos.** Use the four sample photos, press **seal**, then **secretly edit photo 2**. The seal catches it.
@@ -162,7 +162,7 @@ The farm is at work. Farmers cut and tie wheat, a woman sweeps the yard, bullock
 - **Live 3D** on strong graphics cards: three.js with wind, wheat that parts under the pointer, and 12 realism techniques: procedural noise, normal maps, roughness, ambient occlusion, soft shadows, light through leaves, planar reflection, water caustics, rim light, volumetric mist, bloom and ACES tone mapping.
 - **Film mode** everywhere else: the same scenes, rendered ahead of time by the same engine at full quality and played on a plain 2D canvas, with short loops for everything that moves. Marked squares still flatten the wheat, because each picture exists standing and flattened.
 
-The site chooses from the graphics chip. To choose by hand, add `?view=live` or `?view=film`, or use the link in the footer. `tools/film/render.cjs` makes the pictures again.
+The site chooses from the graphics chip. To choose by hand, add `?view=live` or `?view=film`, or use the link in the footer. `tools/film/render.cjs` makes the pictures again, and `tools/film/stamp.cjs` gives them a new address so browsers never mix old and new ones.
 
 ## 🌐 Live connections
 
@@ -180,14 +180,14 @@ The site chooses from the graphics chip. To choose by hand, add `?view=live` or 
 git clone https://github.com/Aaru-Jain07/Fasal-Praman.git
 cd Fasal-Praman
 python dev_server.py     # http://localhost:8000, nothing to install
-npm test                 # 22 tests, Node 22
+npm test                 # 23 tests, Node 22
 ```
 
 The official alerts need the Vercel function, so they only appear on the deployed site.
 
 **Deploy:** import the repo in Vercel and press Deploy. `vercel.json` has every setting, and there are no keys to add.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 75 checks. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 91 checks. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
