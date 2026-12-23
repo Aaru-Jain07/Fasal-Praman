@@ -1,7 +1,7 @@
 // The film: every scene of the 3D farm, rendered ahead of time at full quality and drawn on a plain 2D canvas.
 // It has the same methods as world.js, so the rest of the site does not care which one is running.
 import { light } from './daylight.js';
-const VER = 'a23aa7a3', DIR = 'film/', at_ = f => `${DIR}${f}?v=${VER}`, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const VER = 'c5c2d018', DIR = 'film/', at_ = f => `${DIR}${f}?v=${VER}`, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // VER is a fingerprint of the film folder (tools/film/stamp.cjs). It changes with the pictures, so no browser can ever mix old pictures with new videos.
 // The renderer (tools/film/render.cjs) reads this table too, so pins and squares always land on the right spot.
 export const FILM = {
