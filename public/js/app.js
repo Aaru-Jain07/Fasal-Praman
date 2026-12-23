@@ -2,7 +2,7 @@
 import * as E from './engine.js';
 import { createFilm, FILM } from './film.js';
 import { t, apply, setLang, getLang, onLang } from './i18n.js';
-import { AU, setSound, ambience, thunder, bell, whoosh, tone, click } from './sound.js';
+import { AU, setSound, ambience, thunder, bell, whoosh, tone, click, setNear } from './sound.js';
 import { STORY, openConsole, closeConsole, initConsole, bujji } from './console.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], B = document.body;
 const RM = matchMedia('(prefers-reduced-motion:reduce)').matches, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k;
@@ -14,8 +14,8 @@ let toastT; export function toast(m) { const e = $('#toast'); e.textContent = m;
 /* ---------- world + camera states (camera, look-at, hour) ---------- */
 let W = null; export const world = () => W;
 const ST = [
-  { p: [3, 1.22, 31], l: [-3, 2.0, 0], h: 16.5 }, { p: [-30, 14, 52], l: [8, 5, -50], h: 18.6 }, { p: [-2, 1.7, 24], l: [1.5, 1.2, 0], h: 26.24 },
-  { p: [0, 46, 34], l: [0, 0, 1], h: 30.4 }, { p: [69, 1.7, 33.5], l: [44, 1.3, -16], h: 31.4 }, { p: [72, 50, 92], l: [-8, 0, -34], h: 33.5 }];
+  { p: [3, 1.22, 31], l: [-3, 2.0, 0], h: 16.5 }, { p: [-23, 5.2, 43], l: [24, 3.4, -50], h: 18.6 }, { p: [-2, 1.7, 24], l: [1.5, 1.2, 0], h: 26.24 },
+  { p: [0, 31, 25], l: [0, 0, 3.5], h: 30.4 }, { p: [70, 2.3, 38.5], l: [48, 1.2, -12], h: 31.4 }, { p: [30, 8.5, 66], l: [13, .5, 12], h: 33.5 }];
 const SHOTS = [
   { a: [-95, 34, 96], al: [0, 0, -20], b: [-42, 13, 58], bl: [6, 1, -30], h: 16.5, d: 3.0, w: { en: 'One field.', hi: 'एक खेत.', mr: 'एक शेत.' } },
   { a: [5, 2.3, 28], al: [0, 1.6, 0], b: [0, 1.8, 23], bl: [2, 1.5, 0], h: 26.2, d: 2.8, cut: 1, w: { en: 'One night.', hi: 'एक रात.', mr: 'एक रात्र.' } },
@@ -42,14 +42,15 @@ function loop(now) {
   } else { still += dt; if (still < (idle ? .031 : 0) || RM && (loop.n = ((loop.n | 0) + 1) % 12)) return; sd = still; still = 0; const f = consoleCam && consoleCam(T, sd); if (!f) return; idle = f === 1; }
   W.S.pos = cam.p; W.S.look = cam.l; W.S.h = cam.h;
   const L = W.light(); if (view !== 'console' && !RM && L.storm > .8 && L.night > .8 && L.hail > .2 && (bolt -= dt) < 0) { bolt = 2.2 + Math.random() * 4; W.strike(); thunder(.5 + Math.random() * 1.6, .6); }
-  const env = W.render(T, view === 'console' ? sd : dt, RM); ambience(env, view); if (view !== 'console' || !idle) tune(dt); if (view === 'landing') hud();
+  const env = W.render(T, view === 'console' ? sd : dt, RM); env.h = cam.h; setNear(near()); ambience(env, view); if (view !== 'console' || !idle) tune(dt); if (view === 'landing') hud();
 }
+const near = () => view === 'signin' ? 'yard' : view === 'landing' ? (B.dataset.act === '4' ? 'pond' : 'field') : ({ '#rules': 'pond', '#ledger': 'pond', '#papers': 'yard' })[location.hash] || 'field';
 let fu = 0; // film mode: the same scenes, pre-rendered at full quality, for laptops and phones with a small graphics chip
 function filmLoop(T, dt) {
   if (view === 'landing') { if (reel) { const s = W.reelTime(); if (s !== null) { reel.t = T - s; reelFrame(T); } else if ((reel.w = (reel.w || 0) + dt) > 4) endReel(); if (reel) W.S.at = { k: 'reel' }; } if (!reel) { if (dirty) { readScroll(); dirty = false; } if (!filmOn) return; fu = RM ? tgt.u : lerp(fu, tgt.u, 1 - Math.exp(-dt * 4.2)); if (Math.abs(fu - tgt.u) < .002) fu = tgt.u; const i = Math.min(ST.length - 2, fu | 0); cam.h = lerp(ST[i].h, ST[i + 1].h, fu - i); W.S.at = { k: 'land', u: fu }; W.shift((mx / innerWidth - .5), (my / innerHeight - .5)); } }
   else if (view === 'signin') { cam.h = SIGN.h; W.S.at = { k: 'sign' }; W.shift((mx / innerWidth - .5), (my / innerHeight - .5)); } else { sd += dt; if (sd < .031) return; const f = consoleCam && consoleCam(T, sd); sd = 0; if (!f) return; W.shift(0, 0); }
   W.S.h = cam.h; const L = W.light(); if (view === 'landing' && !reel && !RM && L.storm > .8 && L.night > .8 && L.hail > .2 && (bolt -= dt) < 0) { bolt = 2.2 + Math.random() * 4; W.strike(); thunder(.5 + Math.random() * 1.6, .6); }
-  ambience(W.render(T, dt, RM), view); if (view === 'landing') hud();
+  setNear(near()); const env = W.render(T, dt, RM); env.h = cam.h; ambience(env, view); if (view === 'landing') hud();
 }
 let consoleCam = null; export const setConsoleCam = f => { consoleCam = f; idle = false; }; export { cam };
 
@@ -117,7 +118,7 @@ function doorForm() {
   $('#doorf').innerHTML = sel('state', [['mh', t('st_mh')], ['other', t('st_other')]]) + sel('cause', Object.entries(E.CAUSES).map(([k, c]) => [k, E.nm(c, l)])) + sel('crop', Object.entries(E.CROPS).map(([k, c]) => [k, E.nm(c, l)])) + `<label><span>${t('d_pct')} <output>${DF.pct}%</output></span><input type="range" name="pct" id="d-pct" min="0" max="100" value="${DF.pct}"></label><label><span>${t('d_hrs')} <output>${DF.hours}</output></span><input type="range" name="hours" id="d-hours" min="0" max="120" value="${DF.hours}"></label><label>${t('d_acre')}<input type="number" name="acres" id="d-acres" min="0.1" max="100" step="0.1" value="${DF.acres}"></label><label>${t('d_ins')}<input type="checkbox" name="insured" id="d-insured" ${DF.insured ? 'checked' : ''}></label>`; $('#doors').innerHTML = doorCards(E.doors(DF));
 }
 $('#doorf').oninput = e => { const x = e.target; DF[x.name] = x.type === 'checkbox' ? x.checked : ['range', 'number'].includes(x.type) ? clamp(+x.value || 0, 0, 120) : x.value; const o = x.parentElement.querySelector('output'); if (o) o.textContent = x.value + (x.name === 'pct' ? '%' : ''); const nw = document.createElement('div'); nw.innerHTML = doorCards(E.doors(DF));[...nw.children].forEach((c, i) => { const old = $('#doors').children[i]; old.className = c.className; old.lastElementChild.innerHTML = c.lastElementChild.innerHTML; }); }; $('#doorf').onsubmit = e => e.preventDefault();
-const FE = [['s1_t', 'say_b', '#demo'], ['s2_t', 's2_b', '#demo'], ['s3_t', 'p2b', '#seal'], ['door_t', 'd_state', '#door'], ['sk_t', 'sk_b', '#sky'], ['wx', 'b4', '#demo'], ['sp_t', 'sp_b', '#space'], ['replay', 'p1b', '#today'], ['qr_t', 'qr_b', '#demo'], ['letter', 'b5', '#demo'], ['pa_t', 'pa_b', '#papers'], ['vm_t', 'vm_b', '#village'], ['q_t', 'q_b', '#queue'], ['rt_t', 'rt_b', '#route'], ['sf_t', 'sf_b', '#storm'], ['in_t', 'in_b', '#queue'], ['lg_t', 'lg_b', '#ledger'], ['r_t', 'a4', '#rules'], ['bj_ph', 'bj_hi', '#bujji-open']];
+const FE = [['s1_t', 'say_b', '#demo'], ['s2_t', 's2_b', '#demo'], ['s3_t', 'p2b', '#seal'], ['door_t', 'd_state', '#door'], ['sk_t', 'sk_b', '#sky'], ['wx', 'b4', '#demo'], ['st_h', 'st_hb', '#state'], ['sp_t', 'sp_b', '#space'], ['sc_t', 'sk_do', '#today'], ['replay', 'p1b', '#today'], ['qr_t', 'qr_b', '#demo'], ['letter', 'b5', '#demo'], ['pa_t', 'pa_b', '#papers'], ['vm_t', 'vm_b', '#village'], ['q_t', 'q_b', '#queue'], ['rt_t', 'rt_b', '#route'], ['sf_t', 'sf_b', '#storm'], ['in_t', 'in_b', '#queue'], ['bd_t', 'bd_b', '#board'], ['lg_t', 'lg_b', '#ledger'], ['lab_t', 'lab_b', '#rules'], ['r_t', 'a4', '#rules'], ['bj_ph', 'bj_hi', '#bujji-open']];
 // a sealed sample anyone can try to cheat
 let chain = [], orig = []; const CF = [['f_crop', 'crop', 0], ['f_area', 'area', 0], ['d_pct', 'damage', 1], ['f_time', 'time', 0], ['wx', 'rain', 2]];
 async function cheatInit() { chain = []; for (const [ty, d] of [['facts', { crop: 'Wheat', area: '1.2', time: '02:14' }], ['damage', { damage: '46%' }], ['weather', { rain: '38 mm' }]]) chain = await E.link(chain, ty, d, 1); orig = structuredClone(chain); cheatDraw(); }
@@ -161,7 +162,7 @@ $('#sheet').addEventListener('input', e => { lit = Math.min(14, lit + 1); W?.diy
 $('#sheet').addEventListener('keyup', e => { const c = e.target.closest('label')?.querySelector('[data-caps]'); if (c && e.getModifierState) c.hidden = !e.getModifierState('CapsLock'); });
 
 /* ---------- routing on the hash ---------- */
-const CV = ['today', 'sky', 'reports', 'space', 'papers', 'rules', 'village', 'queue', 'route', 'storm', 'ledger', 'report', 'new'];
+const CV = ['today', 'sky', 'state', 'board', 'reports', 'space', 'papers', 'rules', 'village', 'queue', 'route', 'storm', 'ledger', 'report', 'new'];
 function route() {
   let h = location.hash.slice(1); if (h === 'bujji-open') { history.replaceState(null, '', '#features'); return bujji(true); }
   if (h === 'demo') { openConsole({ id: 'demo', name: 'Ramesh Patil', role: 'farmer', demo: true }); h = 'today'; history.replaceState(null, '', '#today'); }

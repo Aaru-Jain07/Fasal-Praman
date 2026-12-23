@@ -8,8 +8,8 @@
 
 [![CI](https://github.com/Aaru-Jain07/Fasal-Praman/actions/workflows/ci.yml/badge.svg)](https://github.com/Aaru-Jain07/Fasal-Praman/actions/workflows/ci.yml)
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
-![Rule tests](https://img.shields.io/badge/rule%20tests-21-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-45-b8410e?style=for-the-badge)
+![Rule tests](https://img.shields.io/badge/rule%20tests-22-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-51-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -29,7 +29,7 @@
 | **Try it** | https://fasal-praman.vercel.app → **Open the demo**. No sign-up. |
 | **Why now** | In 2026-27 Maharashtra pays crop insurance once, on the final yield of the area. A claim for one hail-hit field may not be paid. Disaster relief can pay, but it needs a panchnama and a loss above 33%. Farmers need to know which door is open, and arrive with proof. |
 | **What is new** | It answers **"which door?"** with the rule and its source beside the answer · the seal catches any later edit · neighbouring farms back each other up · anyone can check the signed QR card without a login |
-| **Real connections** | Open-Meteo weather · NASA satellite pictures · NDMA official alerts · OpenStreetMap · Google Maps routes · WhatsApp |
+| **Real connections** | Open-Meteo weather · live hail risk for 35 district towns · NASA satellite pictures · NDMA official alerts · OpenStreetMap · Google Maps routes · WhatsApp |
 | **Runs on** | Any laptop or phone. Strong graphics cards get live 3D, everything else gets the same scenes pre-rendered. |
 | **Honest limits** | It prepares a claim and does not file one. Accounts stay in one browser for now. [Full list ↓](#-what-is-real-and-what-is-not-yet) |
 
@@ -75,6 +75,8 @@
 | 🚪 **Door** | Insurance or relief, with the reason, an estimate and a link to the rule. Also what the loss is worth at your own yield and price. |
 | 📄 **Report** | Report, letter to the tahsildar, WhatsApp, print or PDF, calendar reminder, read aloud, signed QR card. |
 | ⛈️ **Sky watch** | Hail risk for seven days, official alerts, and notifications while the site is open. |
+| 🗺️ **State map** | Live hail risk for 35 district towns of Maharashtra. Tap one for three days, or make it your place. |
+| 💪 **Proof strength** | A score out of 100 that shows what would still help, plus a spoken brief, alerts and a log of what happened. |
 | 🛰️ **From space** | NASA pictures of the area before and after the storm. If there has been no clear pass yet, it says so. |
 | 🗂️ **Papers** | What to keep ready, with links to the official sites. |
 
@@ -82,9 +84,11 @@
 |---|---|
 | 🗺️ **Village** | All reports on the 3D village or OpenStreetMap, with area and relief totals. |
 | ⏱️ **Queue** | Ordered by time left, damage and area. The points for each are shown. CSV download. |
+| 🗂️ **Board** | Every report by stage: draft, ready, reported, visited. |
 | 🧭 **Route** | The shortest round between waiting farms. Opens in Google Maps. |
 | 🤝 **Storm proof** | Farms within 5 km reporting the same kind of storm within 3 hours support each other. |
 | ⚖️ **Second count** | The officer's count beside the farmer's, with a flag when they fall on different sides of 33%. |
+| 🧪 **Test it yourself** | Runs the reading test, a tamper test, the 33% rule and a forged card on your own device (Rules page). |
 | 🔗 **Ledger and card check** | Every sealed step in order, and a checker for signed cards. |
 
 ## 🏗️ Architecture
@@ -153,8 +157,10 @@ No AI decides anything here. `public/js/engine.js` is plain rules, and the same 
 
 ## 🎬 One farm, drawn two ways
 
+The farm is at work. Farmers cut and tie wheat, a woman sweeps the yard, bullocks drink at the pond, a tractor crosses the field and smoke rises from the kitchen. The bodies start from MakeHuman's free data. We made the clothes, tools, bullocks, cart and every movement in code (`tools/people`, `public/js/people.js`). The village sounds are made in code too: koel, sparrows, crows, cowbells, a far temple bell, the water pump, and frogs at night.
+
 - **Live 3D** on strong graphics cards: three.js with wind, wheat that parts under the pointer, and 12 realism techniques: procedural noise, normal maps, roughness, ambient occlusion, soft shadows, light through leaves, planar reflection, water caustics, rim light, volumetric mist, bloom and ACES tone mapping.
-- **Film mode** everywhere else: the same scenes, rendered ahead of time by the same engine at full quality and played on a plain 2D canvas. Marked squares still flatten the wheat, because each picture exists standing and flattened.
+- **Film mode** everywhere else: the same scenes, rendered ahead of time by the same engine at full quality and played on a plain 2D canvas, with short loops for everything that moves. Marked squares still flatten the wheat, because each picture exists standing and flattened.
 
 The site chooses from the graphics chip. To choose by hand, add `?view=live` or `?view=film`, or use the link in the footer. `tools/film/render.cjs` makes the pictures again.
 
@@ -163,6 +169,7 @@ The site chooses from the graphics chip. To choose by hand, add `?view=live` or 
 | Source | Used for | If it does not answer |
 |---|---|---|
 | [Open-Meteo](https://open-meteo.com) | Hourly weather, 7-day risk, village search, ten years of rain for the same week | The page says so. A real account never gets sample weather |
+| [Open-Meteo](https://open-meteo.com), 35 towns in one call | State map | Says it could not be reached |
 | [NASA GIBS](https://earthdata.nasa.gov/gibs) | 30 m satellite pictures, 375 m daily view as backup | Says no clear picture was found |
 | [NDMA SACHET](https://sachet.ndma.gov.in) | Official warnings, through `api/alerts.js` | Links to the official site. Never reports "no warnings" when the feed fails |
 | [OpenStreetMap](https://www.openstreetmap.org) | The real map | Farm positions still show |
@@ -173,14 +180,14 @@ The site chooses from the graphics chip. To choose by hand, add `?view=live` or 
 git clone https://github.com/Aaru-Jain07/Fasal-Praman.git
 cd Fasal-Praman
 python dev_server.py     # http://localhost:8000, nothing to install
-npm test                 # 21 tests, Node 22
+npm test                 # 22 tests, Node 22
 ```
 
 The official alerts need the Vercel function, so they only appear on the deployed site.
 
 **Deploy:** import the repo in Vercel and press Deploy. `vercel.json` has every setting, and there are no keys to add.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 45 checks. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 51 checks. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
@@ -223,8 +230,10 @@ public/js/app.js       landing, sign-in, routing
 public/js/film.js      film mode: scenes on a 2D canvas
 public/js/world.js     live 3D farm (three.js)
 public/js/post.js      ambient occlusion, mist, bloom, ACES tone mapping
+public/js/people.js    farmers, bullocks, cart, birds: who is where and how they move
+public/js/state.js     Maharashtra outline and district towns
 public/js/daylight.js  light for every hour of the day
-public/js/sound.js     breeze, rain, hail, thunder and clicks, made in code
+public/js/sound.js     breeze, birds, bells, pump, rain, hail and clicks, made in code
 public/js/i18n.js      Marathi, Hindi, English
 public/sw.js           offline use after the first visit
 api/alerts.js          Vercel function for SACHET alerts
@@ -236,4 +245,4 @@ tools/                 how the wheat, textures and film were made
 
 **Privacy:** photos and reports stay in the farmer's browser. The live pages send only a location or village name to their sources.
 
-**Credits:** three.js and EZ-Tree (MIT), grass texture from OpenGameArt (CC BY 3.0). Full list in [THIRD_PARTY.md](THIRD_PARTY.md).
+**Credits:** three.js and EZ-Tree (MIT), body data from MakeHuman (CC0), state outline from @svg-maps/india (CC BY 4.0), grass texture from OpenGameArt (CC BY 3.0). Full list in [THIRD_PARTY.md](THIRD_PARTY.md).

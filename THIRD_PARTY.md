@@ -4,6 +4,8 @@
 - **EZ-Tree** by Daniel Greenheck (MIT): tree shapes, leaf, bark, soil, rock and grass-tuft textures in `public/tex`
 - **Grass texture** from OpenGameArt via the three.js examples ([dark grass](http://opengameart.org/content/dark-grass), [CC BY 3.0](http://creativecommons.org/licenses/by/3.0/)), resized. Brick and wood textures come from the three.js examples.
 - **Weather** from [Open-Meteo](https://open-meteo.com)
+- **Human body data** (base mesh, body shapes, rig) from [MakeHuman / MPFB](https://github.com/makehumancommunity/mpfb2), CC0. Clothes, turban, sari, tools and movement are ours.
+- **Maharashtra outline** simplified from [@svg-maps/india](https://www.npmjs.com/package/@svg-maps/india), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Satellite pictures** from NASA [GIBS](https://earthdata.nasa.gov/gibs), part of NASA EOSDIS
 - **Map** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
 - **Official alerts** from NDMA [SACHET](https://sachet.ndma.gov.in)
