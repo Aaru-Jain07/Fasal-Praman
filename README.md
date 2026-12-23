@@ -9,7 +9,7 @@
 [![CI](https://github.com/Aaru-Jain07/Fasal-Praman/actions/workflows/ci.yml/badge.svg)](https://github.com/Aaru-Jain07/Fasal-Praman/actions/workflows/ci.yml)
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
 ![Rule tests](https://img.shields.io/badge/rule%20tests-22-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-51-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-75-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -26,7 +26,7 @@
 | | |
 |---|---|
 | **What it is** | A website that turns the first hours after a crop loss into proof. The farmer says what happened in their own words, marks the flattened squares, takes four photos and gets a sealed report. The village officer gets a desk to check and visit those reports. |
-| **Try it** | https://fasal-praman.vercel.app → **Open the demo**. No sign-up. |
+| **Try it** | https://fasal-praman.vercel.app → **Open the demo**. No sign-up. A 12-step [guided tour](https://fasal-praman.vercel.app/#tour) starts by itself. |
 | **Why now** | In 2026-27 Maharashtra pays crop insurance once, on the final yield of the area. A claim for one hail-hit field may not be paid. Disaster relief can pay, but it needs a panchnama and a loss above 33%. Farmers need to know which door is open, and arrive with proof. |
 | **What is new** | It answers **"which door?"** with the rule and its source beside the answer · the seal catches any later edit · neighbouring farms back each other up · anyone can check the signed QR card without a login |
 | **Real connections** | Open-Meteo weather · live hail risk for 35 district towns · NASA satellite pictures · NDMA official alerts · OpenStreetMap · Google Maps routes · WhatsApp |
@@ -36,7 +36,7 @@
 ## ▶ Judge's 5-minute tour
 
 1. **The night.** Scroll the landing page: one field, from 16:30 through the 02:14 hail to the finished report at 09:30. Click once for sound.
-2. **Open the demo.** You are Ramesh Patil from Dindori, Nashik. The clock shows how many of the 72 hours are left.
+2. **Open the demo.** Bujji the scarecrow takes you through the sample village in 12 steps, first as the farmer and then as the officer. Press **Next**, or **Play by itself**. [Start it here](https://fasal-praman.vercel.app/#tour). To explore alone, press **Skip** and follow the steps below.
 3. **Replay the night.** Drag through the storm hour by hour.
 4. **Continue → Count.** Drag over the squares. The wheat goes down under your pointer and the percentage follows.
 5. **Photos.** Use the four sample photos, press **seal**, then **secretly edit photo 2**. The seal catches it.
@@ -187,7 +187,7 @@ The official alerts need the Vercel function, so they only appear on the deploye
 
 **Deploy:** import the repo in Vercel and press Deploy. `vercel.json` has every setting, and there are no keys to add.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 51 checks. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 75 checks. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
