@@ -8,6 +8,6 @@ export const normal = (gps, t) => memo(`n${gps.map(x => x.toFixed(1))}${new Date
 export const alerts = () => memo('al', 3e5, () => J('/api/alerts', 9000));
 export const locate = () => new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok([p.coords.latitude, p.coords.longitude]), () => ok(null), { timeout: 8000, maximumAge: 6e5 }) : ok(null));
 // NASA GIBS: 30 m Sentinel-2 / Landsat where a pass exists, else the 375 m daily view
-export const LAYERS = [['HLS_S30_Nadir_BRDF_Adjusted_Reflectance', '30 m'], ['HLS_L30_Nadir_BRDF_Adjusted_Reflectance', '30 m'], ['VIIRS_SNPP_CorrectedReflectance_TrueColor', '375 m']];
+export const LAYERS = [['HLS_S30_Nadir_BRDF_Adjusted_Reflectance', '30 m'], ['HLS_L30_Nadir_BRDF_Adjusted_Reflectance', '30 m'], ['VIIRS_NOAA20_CorrectedReflectance_TrueColor', '375 m']];
 export function satUrl([la, lo], day, layer, halfKm = 6, px = 640) { const R = 6378137, x = lo * Math.PI / 180 * R, y = Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)) * R, k = halfKm * 1000 / Math.cos(la * Math.PI / 180); return `https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=${layer}&STYLES=&SRS=EPSG:3857&BBOX=${[x - k, y - k, x + k, y + k].map(v => v.toFixed(0)).join(',')}&WIDTH=${px}&HEIGHT=${px}&FORMAT=image/jpeg&TIME=${day}`; }
 export const tile = ([la, lo], z) => { const n = 2 ** z; return [(lo + 180) / 360 * n, (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n]; };
