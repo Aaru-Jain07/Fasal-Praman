@@ -228,6 +228,7 @@ public/js/qr.js        QR maker
 public/js/console.js   both command centres
 public/js/app.js       landing, sign-in, routing
 public/js/film.js      film mode: scenes on a 2D canvas
+public/js/brush.js     wheat that bends under the pointer in film mode
 public/js/world.js     live 3D farm (three.js)
 public/js/post.js      ambient occlusion, mist, bloom, ACES tone mapping
 public/js/people.js    farmers, bullocks, cart, birds: who is where and how they move

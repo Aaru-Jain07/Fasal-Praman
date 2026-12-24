@@ -1,6 +1,7 @@
 // The film: every scene of the 3D farm, rendered ahead of time at full quality and drawn on a plain 2D canvas.
 // It has the same methods as world.js, so the rest of the site does not care which one is running.
 import { light } from './daylight.js';
+import { createBrush } from './brush.js';
 const VER = 'c5c2d018', DIR = 'film/', at_ = f => `${DIR}${f}?v=${VER}`, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // VER is a fingerprint of the film folder (tools/film/stamp.cjs). It changes with the pictures, so no browser can ever mix old pictures with new videos.
 // The renderer (tools/film/render.cjs) reads this table too, so pins and squares always land on the right spot.
@@ -17,7 +18,7 @@ export function projector([p, l], fov, asp) { // same camera as three.js: return
 }
 export async function createFilm(cv, { onProgress = () => { }, reel = false } = {}) {
   const g = cv.getContext('2d', { alpha: false }), imgs = new Map(), blobs = new Map(), bits = new Map(), S = { pos: [0, 0, 0], look: [0, 0, 0], h: 16.5, over: null, at: { k: 'land', u: 0 } };
-  let still_ = false, W = 1, H = 1, dpr = 1, dx = 0, dy = 0, sx = 0, sy = 0, lamps = 0, lit = 0, flash = 0, cells = Array(100).fill(0), rect = { x: 0, y: 0, w: 1, h: 1 }, shown = null, old = null, fade = 1, key = '', dead = false;
+  let brush, still_ = false, W = 1, H = 1, dpr = 1, dx = 0, dy = 0, sx = 0, sy = 0, lamps = 0, lit = 0, flash = 0, cells = Array(100).fill(0), rect = { x: 0, y: 0, w: 1, h: 1 }, shown = null, old = null, fade = 1, key = '', dead = false;
   const N = FILM.per * (FILM.acts - 1), name = i => 'f' + String(i).padStart(3, '0');
   const pic = n => { let p = imgs.get(n); if (!p) { p = { im: null }; imgs.set(n, p); const i = new Image(); i.decoding = 'async'; p.ready = new Promise(ok => { i.onload = () => i.decode().catch(() => { }).then(() => { p.im = i; ok(i); }); i.onerror = () => { imgs.delete(n); ok(null); }; }); i.src = at_(n + '.webp'); } return p; };
   // moving pictures: files are kept packed, and only the ones near the current place are unpacked
@@ -44,6 +45,7 @@ export async function createFilm(cv, { onProgress = () => { }, reel = false } = 
   function blend(a, b, pr, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(a, 0, 0, w, h); x.beginPath(); cells.forEach((v, i) => { if (!v) return; const X = i % 10 * 7 - 35, Z = (i / 10 | 0) * 7 - 35; [[X, Z], [X + 7, Z], [X + 7, Z + 7], [X, Z + 7]].forEach(([p, q], k) => { const [u, t] = pr(p, 0, q); x[k ? 'lineTo' : 'moveTo'](u * w, t * h); }); x.closePath(); }); x.clip(); x.drawImage(b, 0, 0, w, h); return c; }
   const hash = () => cells.map(v => v ? 1 : 0).join('');
   const swap = (k, c, quick) => { if (k === key) return; key = k; old = quick ? null : shown; shown = c; fade = old && !still_ ? 0 : 1; };
+  const basis = (p, l) => { const n = a => { const m = Math.hypot(...a); return a.map(v => v / m); }, x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], f = n(l.map((v, i) => v - p[i])), r = n(x(f, [0, 1, 0])); return { p, f, r, u: x(r, f) }; };
   const asp = FILM.w / FILM.h, sasp = FILM.sw / FILM.sh, pA4 = projector(FILM.act4, FILM.fov, asp); let story = null, a4 = null;
   const drops = Array.from({ length: 190 }, () => ({ x: Math.random(), y: Math.random(), z: .4 + Math.random() * .6 }));
   function rain(dt, a, hail) { g.save(); g.lineCap = 'round'; for (const d of drops) { const v = d.z * 2.1 * dt; d.y += v; d.x -= v * .13; if (d.y > 1.05) { d.y = -.1; d.x = Math.random() * 1.15; } const L = 26 * d.z + 12; g.strokeStyle = `rgba(205,218,240,${(a * .42 * d.z).toFixed(3)})`; g.lineWidth = 1.5 * d.z; g.beginPath(); g.moveTo(d.x * W, d.y * H); g.lineTo(d.x * W + L * .13, d.y * H - L); g.stroke(); } if (hail) { g.fillStyle = 'rgba(240,246,255,.85)'; for (const d of drops) if (d.z > .8) { g.beginPath(); g.arc((d.x * 7 % 1) * W, (d.y * 1.4 % 1) * H, 2.6 * d.z, 0, 7); g.fill(); } } g.restore(); }
@@ -76,7 +78,7 @@ export async function createFilm(cv, { onProgress = () => { }, reel = false } = 
   }
   let STORY_ = null; const BUSY = new Set(); for (const [x, z] of [[3, 22], [5, 21], [7, 20], [9, 20], [-14, 29], [-11, 27], [-13, 26], [-2, 5], [1, 6], [-4, 32]]) for (const [a, b] of [[0, 0], [0, -3], [2, 0], [-2, 0]]) { const i = Math.floor((x + a + 35) / 7), j = Math.floor((z + b + 35) / 7); if (i >= 0 && i < 10 && j >= 0 && j < 10) BUSY.add(j * 10 + i); }
   const api = {
-    film: true, S, light: () => light(S.h), quality() { }, pointer() { }, ground: () => null, torch() { }, fovNow: () => FILM.sfov,
+    film: true, S, light: () => light(S.h), quality() { }, pointer(x, y) { if (brush === undefined) { try { brush = createBrush(); } catch (e) { brush = null; console.warn('brush', e.message); } } brush?.move(x, y); }, get brush() { return brush; }, ground: () => null, torch() { }, fovNow: () => FILM.sfov,
     resize(w, h) { W = w; H = h; dpr = Math.min(devicePixelRatio || 1, 1.5); cv.width = w * dpr; cv.height = h * dpr; }, center(a, b) { dx = a; dy = b; }, shift(a, b) { sx = a; sy = b; },
     setDamage(c) { cells = [...c]; story ??= hash(); STORY_ ??= story; }, diyas(n) { lamps = n; if (!n) lit = 0; }, strike() { flash = 1; },
     reelPlay() { vid.currentTime = 0; vid.play().catch(() => { dead = true; }); }, reelStop() { vid.pause(); }, reelTime: () => vid.readyState > 1 && (vid.currentTime > 0 || vid.ended) ? (vid.ended ? vid.duration + (performance.now() - (api.end ??= performance.now())) / 1000 : vid.currentTime) : null,
@@ -89,6 +91,7 @@ export async function createFilm(cv, { onProgress = () => { }, reel = false } = 
         if (!im && Math.abs(u - 3) < .004 && hash() !== story) { const a = pic('a4H'), b = pic('a4L'); if (a.im && b.im) { if (a4?.k !== hash()) a4 = { k: hash(), c: blend(a.im, b.im, pA4, FILM.w, FILM.h) }; im = a4.c; } }
         for (let k = -8; k <= 8; k++) bit(name(clamp(i + k, 0, N))); for (let k = 0; k < 40 && !im; k++) im = (i - k >= 0 && bits.get(name(i - k))?.v) || (i + k <= N && bits.get(name(i + k))?.v) || null; im ||= api.last || pic(name(0)).im; if (im) { api.last = im instanceof ImageBitmap ? null : im; put(im, r); }
         const ui = Math.round(u), same = hash() === story; if (!calm && ui !== 2 && (ui !== 3 || same)) { if (Math.abs(u - ui) < .004) play(ui ? 'act' + ui : 'hero', r, dt); else { const l = loops.get(ui ? 'act' + ui : 'hero'); if (l && l.a > 0 && Math.abs(u - ui) < .06) { l.a = Math.max(0, l.a - dt * 6); live.add(ui ? 'act' + ui : 'hero'); } loop(ui ? 'act' + ui : 'hero'); } }
+        if (brush && !calm) { const t = Math.tan(FILM.fov * Math.PI / 360); brush.draw(g, cv, dpr, r, basis([...S.pos], [...S.look]), [t * asp, t], dt, T, W, H); }
       } else if (at.k === 'sign') { const a = pic('sign0').im, b = pic('sign1').im, r = par(); lit += (lamps / 14 - lit) * Math.min(1, dt * 5); if (a) put(a, r); if (b && lit > .01) put(b, r, lit * (.95 + .05 * Math.sin(T * 9))); }
       else {
         const c = cls(((S.h % 24) + 24) % 24), nm = at.n, cx = W / 2 + dx, cy = H / 2 + dy;
