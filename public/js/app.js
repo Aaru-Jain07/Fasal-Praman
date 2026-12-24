@@ -31,7 +31,6 @@ function tune(dt) { if (W?.film) return; if (dt >= .1 && !document.hasFocus()) r
 
 function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now; if (document.hidden) return;
-  if (B.classList.contains('cin')) { cx += (mx - cx) * .3; cy += (my - cy) * .3; $('#cur').style.transform = `translate(${cx}px,${cy}px)`; }
   if (!W) { if (view === 'landing' && dirty) { readScroll(); dirty = false; } return; } const T = now / 1000;
   if (W.film) { filmLoop(T, dt); return; }
   if (view === 'landing') {
@@ -72,7 +71,7 @@ function readScroll() {
 }
 addEventListener('scroll', () => { dirty = true; if (reel && scrollY > 4) endReel(); }, { passive: true });
 addEventListener('resize', () => { if (W && view !== 'console') W.resize(innerWidth, innerHeight); dirty = true; });
-addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; if (!W || view === 'console') return; if (W.film) { if (view === 'landing' && filmOn) W.pointer(mx, my); $('#cur').classList.toggle('big', !!e.target.closest?.('a,button,select')); return; } W.pointer(mx / innerWidth * 2 - 1, 1 - my / innerHeight * 2); const g = B.classList.contains('cin') && W.ground(); $('#cur span').textContent = g && Math.abs(g[0]) < 36 && Math.abs(g[1]) < 36 ? `${(19.9975 - g[1] * 9e-6).toFixed(5)} N, ${(73.7898 + g[0] * 9.6e-6).toFixed(5)} E` : ''; $('#cur').classList.toggle('big', !!e.target.closest?.('a,button,select')); }, { passive: true });
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; if (!W || view === 'console') return; if (W.film) { if (view === 'landing' && filmOn) W.pointer(mx, my); } else W.pointer(mx / innerWidth * 2 - 1, 1 - my / innerHeight * 2); }, { passive: true });
 $$('.mag').forEach(b => { b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .22}px)`; }); b.addEventListener('pointerleave', () => { b.style.transform = ''; }); });
 // headings decode in; Indic text is left whole so conjuncts never break
 const CH = '0123456789ABCDEF#%'; const scr = e => { const x = t(e.dataset.t); clearInterval(e._i); e.textContent = x; if (RM || getLang() !== 'en') return; let p = 0; e.setAttribute('aria-label', x); e._i = setInterval(() => { p += 1.6; if (p >= x.length) { clearInterval(e._i); e.textContent = x; return; } e.textContent = [...x].map((c, i) => i < p || c === ' ' ? c : CH[Math.random() * CH.length | 0]).join(''); }, 24); };
@@ -89,7 +88,7 @@ function reelFrame(T) {
 function endReel() { if (!reel) return; W.reelStop?.(); fu = 0; reel = null; B.classList.remove('reel'); $('#endcard').classList.remove('on'); cam.p = [...ST[0].p]; cam.l = [...ST[0].l]; cam.h = 16.5; dirty = true; setTimeout(() => $$('.scr').forEach(e => scrO.observe(e)), 200); }
 $('#skip').onclick = endReel; $('#rsnd').onclick = () => setSound(!AU.on); $$('#reelui [data-l]').forEach(b => { b.onclick = () => { setLang(b.dataset.l); if (reel && reel.i < 9 && reel.i >= 0) $('#rw').textContent = SHOTS[reel.i].w[b.dataset.l]; }; });
 addEventListener('wheel', () => reel && endReel(), { passive: true }); addEventListener('touchmove', () => reel && endReel(), { passive: true }); addEventListener('keydown', e => { if (reel && ['Escape', ' ', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key) && !e.target.closest('button')) endReel(); });
-AU.cb.push(on => { $$('.snd').forEach(b => b.setAttribute('aria-pressed', on)); }); $$('.snd').forEach(b => { b.onclick = () => setSound(!AU.on); });
+AU.cb.push(on => { const r = $('#rsnd'); r.dataset.t = on ? 'sndon' : 'tapsound'; r.textContent = t(r.dataset.t); r.classList.toggle('on', on); r.setAttribute('aria-pressed', on); $$('.snd').forEach(b => b.setAttribute('aria-pressed', on)); }); $$('.snd').forEach(b => { b.onclick = () => setSound(!AU.on); });
 
 /* ---------- breeze from the first touch (unless muted before), and a small click for every control ---------- */
 const wake = e => { if (AU.ctx || e.target.closest?.('.snd,#rsnd')) return; if (store.get('fp_snd') !== 0) setSound(true); }; addEventListener('pointerdown', wake, { capture: true }); addEventListener('keydown', wake, { capture: true });
