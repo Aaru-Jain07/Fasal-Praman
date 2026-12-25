@@ -13,7 +13,7 @@
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
-**Team Mariners** · Aaradhya Jain (leader) · Aaditya Kore · Vivan Chheda
+**Team Mariners** · Aaradhya Jain (leader) · Aaditya Kore · Vivan Chheda · Vivaan Bhimani
 
 <img src="docs/demo.webp" alt="Walk-through: the opening film, one night of hail, sign-in, the farmer's report and the village officer's desk" width="88%">
 
