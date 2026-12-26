@@ -159,7 +159,7 @@ No AI decides anything here. `public/js/engine.js` is plain rules, and the same 
 
 ## 🎬 One farm, drawn two ways
 
-The farm is at work. Farmers cut and tie wheat, a woman sweeps the yard, bullocks drink at the pond, a tractor crosses the field and smoke rises from the kitchen. The bodies start from MakeHuman's free data. We made the clothes, tools, bullocks, cart and every movement in code (`tools/people`, `public/js/people.js`). The village sounds are made in code too: koel, sparrows, crows, cowbells, a far temple bell, the water pump, and frogs at night.
+The farm is at work. Farmers cut and tie wheat, a woman sweeps the yard, bullocks drink at the pond, a tractor crosses the field and smoke rises from the kitchen. The bodies start from MakeHuman's free data. Cotton creases, faded dye, dusty hems and the checked gamcha are drawn by the shader, and the film is rendered in Full HD. We made the clothes, tools, bullocks, cart and every movement in code (`tools/people`, `public/js/people.js`). The village sounds are made in code too: koel, sparrows, crows, cowbells, a far temple bell, the water pump, and frogs at night.
 
 - **Live 3D** on strong graphics cards: three.js with wind, wheat that parts under the pointer, and 12 realism techniques: procedural noise, normal maps, roughness, ambient occlusion, soft shadows, light through leaves, planar reflection, water caustics, rim light, volumetric mist, bloom and ACES tone mapping.
 - **Film mode** everywhere else: the same scenes, rendered ahead of time by the same engine at full quality and played on a plain 2D canvas, with short loops for everything that moves. Marked squares still flatten the wheat, because each picture exists standing and flattened.

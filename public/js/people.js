@@ -20,11 +20,39 @@ export function createPeople(scene, T, data, patch) {
     const g = new T.BufferGeometry(), p = un(d.p, Int16Array), P = new Float32Array(p.length); for (let i = 0; i < p.length; i++) P[i] = p[i] / 8000; const c = un(d.c, Uint8Array), C = new Float32Array(c.length); for (let i = 0; i < c.length; i++) C[i] = (c[i] / 255) ** 2;
     g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(un(d.q, Int8Array), 3, true)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(un(d.i, Uint8Array), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(un(d.w, Uint8Array), 4, true)); g.setIndex(new T.BufferAttribute(un(d.t, Uint16Array), 1)); kinds[k] = { g, b: d.bones };
   }
-  const cloth = patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .82, side: T.DoubleSide }), { key: 'ppl' }), mats = {}, mat = (c, r = .8, m = 0) => mats[c + '_' + r] ||= patch(new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), { key: 'pplm' });
+  // Clothes, skin and hide. Creases, dust at the hem, sun-faded dye and a little sweat shine are worked out in the shader from the body's own rest pose, so they stay put when somebody moves.
+  const DYE = [[[.43, .40, .33], [.50, .115, .022]], [[.20, .27, .33], [.36, .035, .03]], [[.42, .33, .18], [.55, .22, .025]], [[.36, .37, .31], [.40, .05, .045]], [[.30, .235, .17], [.48, .15, .02]]]; let who = 0;
+  const cloth = kind => { const [shirt, turban] = DYE[who++ % DYE.length]; return patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }), { key: 'ppl', u: { uShirt: { value: V(...shirt) }, uTurb: { value: V(...turban) }, uHide: { value: kind === 'bail' ? 1 : kind === 'badak' || kind === 'bagla' ? 2 : 0 }, uSeed: { value: who * 7.31 } },
+    vp: 'varying vec3 vB,vBn;', v: [['#include <begin_vertex>', '#include <begin_vertex>\nvB=position;vBn=normal;']],
+    fp: `varying vec3 vB,vBn;uniform vec3 uShirt,uTurb;uniform float uHide,uSeed;float gSk,gH;
+     float q2(vec2 p){uvec2 q=uvec2(ivec2(p)+32768);uint h=q.x*374761393u+q.y*668265263u;h=(h^(h>>13))*1274126177u;return float((h^(h>>16))&65535u)/65535.;}float qn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(q2(i),q2(i+vec2(1,0)),f.x),mix(q2(i+vec2(0,1)),q2(i+vec2(1,1)),f.x),f.y);}
+     float qf(vec2 p){return qn(p)*.55+qn(p*2.1+3.7)*.3+qn(p*4.3+9.1)*.15;}`,
+    f: [['#include <color_fragment>', `#include <color_fragment>
+     {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),wh=step((mx-mn)/max(mx,.001),.30)*step(.13,mx),bk=clamp(mx/.68,.55,1.06),or_=smoothstep(.35,.55,c.r)*smoothstep(.45,.25,c.g)*smoothstep(.30,.12,c.b);
+     float an=atan(vB.x,vB.z);vec2 u=vec2(an*1.6+uSeed,vB.y);float n=qf(u*vec2(5.,7.)),fine=qn(vB.xy*140.+vB.z*90.);
+     gSk=0.;gH=0.;
+     if(uHide>1.5){c*=.72+.2*n;}
+     else if(uHide>.5){float k=qf(vB.zy*3.+uSeed);if(wh>.2){c=mix(vec3(.42,.385,.32),vec3(.17,.16,.15),smoothstep(.95,1.5,vB.y)*.75*smoothstep(.2,.6,k+.15));c=mix(c,vec3(.34,.25,.17),smoothstep(.62,.05,vB.y)*.7*(.5+k));c*=(.80+.32*qf(vB.zy*vec2(16.,30.)))*bk;}gH=qf(vB.zy*vec2(7.,3.5))*.022+fine*.0012;}
+     else{
+      float body=step(vB.y,1.52);
+      // creases: long folds that hang below the waist, slanting pulls across the back and sleeves
+      float hang=sin(an*17.+qn(u*vec2(3.,2.))*5.+uSeed)*.5+.5,pull=qf(vec2(vB.x*9.+vB.y*7.+uSeed,vB.y*22.-abs(vB.x)*14.));float w=smoothstep(1.02,.86,vB.y);float fold=mix(pull,hang*.65+n*.35,w);
+      if(wh>.3){vec3 base=vB.y>.93?uShirt:mix(uShirt,vec3(.43,.40,.33),.85);c=base*(.56+.62*fold)*(.93+.12*fine)*bk;c=mix(c,vec3(.30,.205,.13),clamp(smoothstep(.72,.34,vB.y)*(.35+.6*n)+smoothstep(.62,.8,n)*.16,0.,.7));gH=fold*.016+fine*.0006;}
+      else if(or_>.4){c=uTurb*(.50+.75*qf(vec2(an*3.,vB.y*42.+an*4.)))*(.9+.2*fine);gH=qf(vec2(an*4.,vB.y*60.))*.007;}
+      else if(c.r>c.g&&c.g>c.b&&mx<.55&&mx>.07){gSk=1.;c*=vec3(.80,.72,.66)*(.80+.34*n);c=mix(c,c*vec3(1.12,.82,.74),smoothstep(.55,.75,qn(vB.xy*19.))*.35);c=mix(c,vec3(.27,.19,.12),smoothstep(.36,.05,vB.y)*.55);gH=fine*.0008+n*.002;}
+      else{c*=.62+.55*fold;gH=fold*.010;}}
+     diffuseColor.rgb=c;}`],
+     ['#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(.94,.50+.22*qn(vB.xy*60.),gSk);'],
+     ['#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+     {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt_=dot(sx,r1)*(gl_FrontFacing?1.:-1.);vec3 gr=sign(dt_)*(clamp(dFdx(gH),-.01,.01)*r1+clamp(dFdy(gH),-.01,.01)*r2);normal=normalize(abs(dt_)*normal-gr);}`]] }); }, mats = {}, mat = (c, r = .8, m = 0) => mats[c + '_' + r] ||= patch(new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), { key: 'pplm' });
+  const towel = {}; function gamcha(bones, idx, J, kind) { const m = towel[kind] ||= patch(new T.MeshStandardMaterial({ roughness: .95, side: T.DoubleSide }), { key: 'gam', u: { uG: { value: kind === 'kisan' ? V(.55, .10, .08) : V(.16, .25, .13) } }, vp: 'varying vec2 vG;', v: [['#include <begin_vertex>', '#include <begin_vertex>\nvG=uv;']], fp: 'varying vec2 vG;uniform vec3 uG;', f: [['#include <color_fragment>', '#include <color_fragment>\n{vec2 q=vG*vec2(46.,8.);float a=step(.5,fract(q.x)),b=step(.5,fract(q.y));diffuseColor.rgb=mix(vec3(.58,.54,.46),uG,(a+b)*.5)*(.62+.4*sin(vG.y*31.+sin(vG.x*40.)*1.5)*.5+.2);}']] });
+    // one long strip of cloth: down the left chest, round the back of the neck, down the right chest
+    const c = J.neck_01, P = [[.095, -.36, .150], [.098, -.22, .150], [.098, -.08, .118], [.085, .010, .050], [.055, .036, -.030], [0, .040, -.058], [-.055, .036, -.030], [-.085, .010, .050], [-.098, -.08, .118], [-.098, -.17, .148], [-.095, -.25, .150]].map(a => V(...a)), k = new T.CatmullRomCurve3(P), N = 60, W = 7, g = new T.PlaneGeometry(1, 1, N, W), A = g.attributes.position, up = V(0, 0, 1);
+    for (let i = 0; i <= N; i++) { const u = i / N, p = k.getPoint(u), t = k.getTangent(u), out = V(p.x, 0, p.z + .01).normalize(), side = t.clone().cross(out).normalize(); for (let j = 0; j <= W; j++) { const w = j / W - .5, q = p.clone().addScaledVector(side, w * .085).addScaledVector(out, .012 + .010 * Math.cos(w * 14 + u * 9)); const n = j * (N + 1) + i; A.setXYZ(n, q.x, q.y, q.z); } } g.computeVertexNormals(); const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; const s3 = bones[idx.spine_03]; o.position.copy(c).sub(J.spine_03); s3.add(o); }
   function Person(kind) {
     const { g, b } = kinds[kind], root = new T.Group(), bones = [], J = {}, idx = {}; b.forEach(([n, p, x, y, z], i) => { const o = new T.Bone(); idx[n] = i; J[n] = V(x, y, z); bones.push(o); if (p >= 0) { bones[p].add(o); o.position.copy(J[n]).sub(J[b[p][0]]); } else { o.position.set(x, y, z); root.add(o); } });
-    root.updateMatrixWorld(true); const m = new T.SkinnedMesh(g, cloth); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; root.add(m); m.bind(new T.Skeleton(bones), new T.Matrix4()); scene.add(root); root.visible = false;
-    const me = { root, J, kind, props: {} }, wq = {}, wp = {}, par = n => b[idx[n]][1] < 0 ? null : b[b[idx[n]][1]][0];
+    root.updateMatrixWorld(true); const m = new T.SkinnedMesh(g, cloth(kind)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; root.add(m); m.bind(new T.Skeleton(bones), new T.Matrix4()); scene.add(root); root.visible = false;
+    if (kind === 'kisan' || kind === 'aaba') gamcha(bones, idx, J, kind); const me = { root, J, kind, props: {} }, wq = {}, wp = {}, par = n => b[idx[n]][1] < 0 ? null : b[b[idx[n]][1]][0];
     // world-in-model rotation of a bone; children follow
     const setW = (n, q) => { const p = par(n); wq[n] = q.clone(); bones[idx[n]].quaternion.copy(p ? wq[p].clone().invert().multiply(q) : q); }, eul = (x, y, z) => Q().setFromEuler(new T.Euler(x, y, z, 'YXZ'));
     const posOf = n => { const p = par(n); return p ? J[n].clone().sub(J[p]).applyQuaternion(wq[p]).add(wp[p]) : J[n].clone(); };
