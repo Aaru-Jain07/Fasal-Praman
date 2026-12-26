@@ -161,5 +161,5 @@ body{font-size:18px;line-height:1.5}h1,h2,h3,.big b,.prom b,.btn,.top nav a{font
 footer{background:var(--teal);color:#e8f3f2;border-top:4px solid var(--wheat)}footer .logo{color:#fff}footer .logo svg{background:#fff;color:var(--ink);border-radius:50%}@media(min-width:900px){footer{padding-left:max(110px,calc((100vw - 1240px)/2))}}
 .dr{border-radius:5px}.ask{border-left:0;background:#fff1c9}.steps a[aria-current]{border-color:var(--wheat)}.rc .steps .nx{border-color:var(--wheat)}.tot div,.bdg section{border-top:0}.al,.days div{border-radius:5px}
 .sq1:not(.bell)::before{width:15px;height:15px;border:2.5px solid;border-radius:50%;box-shadow:none}.sq1:not(.bell){position:relative}.sq1:not(.bell)::after{content:"";position:absolute;width:9px;height:2.5px;background:currentColor;left:26px;top:29px;transform:rotate(45deg)}
-#tspot{border-color:var(--wheat);border-radius:6px}#tour .pb,.bar{border-radius:4px;overflow:hidden}.stamp{border-radius:4px}.ring div{background:none}#endcard text{font-weight:800;font-stretch:88%}
+#tspot{border-color:var(--wheat);border-radius:6px}#tour .pb,.bar{border-radius:4px;overflow:hidden}.stamp{border-radius:4px}.ring div{background:var(--card);padding:14px 26px}#endcard text{font-weight:800;font-stretch:88%}
 :lang(mr) .panel h2,:lang(hi) .panel h2{line-height:1.22}
