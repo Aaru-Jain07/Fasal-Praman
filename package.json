@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Hail at night. Proof by morning. Crop-loss proof for farmers.",
+  "description": "Crop-loss proof for farmers.",
   "scripts": {
     "start": "python dev_server.py",
     "test": "node --test test/*.test.mjs",

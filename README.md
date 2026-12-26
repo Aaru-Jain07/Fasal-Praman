@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/hero.svg" alt="Fasal Praman: Hail at night. Proof by morning." width="100%">
+<img src="docs/hero.svg" alt="Fasal Praman: Hail hit your crop? Get your proof ready." width="100%">
 
 **Live:** https://fasal-praman.vercel.app · **Code:** https://github.com/Aaru-Jain07/Fasal-Praman
 
@@ -46,6 +46,8 @@
 9. Press **Ctrl K** to jump to any farm, or ask **Bujji**, the scarecrow, how many hours are left.
 
 ## 📸 Inside
+
+The look comes from the farmhouse in the film: white limewash walls, a teal painted base and a marigold line. The type is Anek, drawn in Mumbai for Indian scripts and served from this site, so it also works offline.
 
 | Farmer | Village officer |
 |---|---|

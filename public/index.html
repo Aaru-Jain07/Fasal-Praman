@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fasal Praman</title>
 <meta name="claude:search" content="Fasal Praman, a crop-loss proof app for farmers. A realistic 3D farm below the Sahyadri hills is filmed through one night of hail as you scroll. Then a working app: say what happened in Marathi, Hindi or English, tap flattened squares, seal photos, see whether insurance or relief applies, and copy the report. Has a sign-in scene and a light command centre.">
-<meta name="description" content="Hail at night, proof by morning. Sealed photos, a damage count and a finished crop-loss report, and which door to use: insurance or relief.">
-<meta property="og:title" content="Fasal Praman"><meta property="og:description" content="Hail at night. Proof by morning."><meta name="theme-color" content="#fbf5e8">
+<meta name="description" content="Sealed photos, a damage count and a finished crop-loss report, and which door to use: insurance or relief.">
+<meta property="og:title" content="Fasal Praman"><meta property="og:description" content="Hail hit your crop? Get your proof ready."><meta name="theme-color" content="#0f666c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Anek+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body data-view="landing" class="booting">
@@ -20,11 +19,11 @@
  <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><use href="#logo"/></svg>
  <b id="bn">0%</b><i><u id="bb"></u></i><span id="bl" class="mono">wheat, soil, leaves</span>
 </div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M20 20V8.5" stroke="#b8410e" stroke-width="3.4" stroke-linecap="round"/><path d="M20 34V21m0 4c-4 0-6-2-6-5 4 0 6 2 6 5Zm0 0c4 0 6-2 6-5-4 0-6 2-6 5Zm0 6c-4 0-6-2-6-5 4 0 6 2 6 5Zm0 0c4 0 6-2 6-5-4 0-6 2-6 5Z" fill="#1f6f43" stroke="#1f6f43" stroke-width="1"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M20 20V8.5" stroke="#e09a00" stroke-width="3.4" stroke-linecap="round"/><path d="M20 34V21m0 4c-4 0-6-2-6-5 4 0 6 2 6 5Zm0 0c4 0 6-2 6-5-4 0-6 2-6 5Zm0 6c-4 0-6-2-6-5 4 0 6 2 6 5Zm0 0c4 0 6-2 6-5-4 0-6 2-6 5Z" fill="#1f6f43" stroke="#1f6f43" stroke-width="1"/></symbol></svg>
 
 <!-- opening film -->
 <div class="bars" aria-hidden="true"></div>
-<div id="reel" aria-hidden="true"><div id="rw"></div><div id="endcard"><svg viewBox="0 0 1000 170"><text x="10" y="130">FASAL</text><text class="b" x="425" y="130">PRAMAN</text></svg><p class="mono" data-t="tag"></p></div></div>
+<div id="reel" aria-hidden="true"><div id="rw"></div><div id="endcard"><svg viewBox="0 0 1000 170"><text x="478" y="130" text-anchor="end">FASAL</text><text class="b" x="510" y="130">PRAMAN</text></svg><p class="mono" data-t="tag"></p></div></div>
 <div id="reelui"><button type="button" id="rsnd" class="chip" data-t="tapsound"></button><span><button type="button" class="chip" data-l="mr">मराठी</button><button type="button" class="chip" data-l="hi">हिंदी</button><button type="button" class="chip" data-l="en">EN</button><button type="button" id="skip" class="chip" data-t="skip"></button></span></div>
 
 <!-- ===================== LANDING ===================== -->
@@ -39,9 +38,9 @@
  <a class="btn mag" href="#signin" data-t="cta"></a><a class="btn ghost mag" href="#demo" data-t="cta_demo"></a>
  <div class="hint"><i></i><span data-t="hint"></span></div></div></section>
 <section class="film" id="act1" data-s="1"><div class="panel"><span class="mono kick" data-t="k1"></span><h2 class="scr" data-t="t1"></h2><p data-t="b1"></p></div>
- <div class="card phone"><small class="mono">SMS · 18:36</small><p class="dv">आज रात्री गारपिटीची शक्यता. कापलेला माल झाकून ठेवा. फोन चार्ज ठेवा.</p><p class="en">Hail likely tonight. Cover harvested produce. Keep the phone charged.</p><small class="plan" data-t="planned"></small></div></section>
+ <div class="card phone"><small class="mono">SMS, 18:36</small><p class="dv">आज रात्री गारपिटीची शक्यता. कापलेला माल झाकून ठेवा. फोन चार्ज ठेवा.</p><p class="en">Hail likely tonight. Cover harvested produce. Keep the phone charged.</p><small class="plan" data-t="planned"></small></div></section>
 <section class="film" id="act2" data-s="2"><div class="panel"><span class="mono kick" data-t="k2"></span><h2 class="scr" data-t="t2"></h2><p data-t="b2"></p></div>
- <div class="card ring"><svg viewBox="-110 -110 220 220" aria-hidden="true"><g id="ticks"></g><circle r="82" fill="none" stroke="rgba(60,38,10,.14)" stroke-width="9"/><circle id="arc" r="82" fill="none" stroke="#1f6f43" stroke-width="9" transform="rotate(-90)"/><line id="hand" y1="10" y2="-72" stroke="#1f1608" stroke-width="2.6" stroke-linecap="round"/><circle r="4.5" fill="#b8410e"/></svg><div><b id="ringt">72:00</b><small data-t="hud_left"></small></div></div></section>
+ <div class="card ring"><svg viewBox="-110 -110 220 220" aria-hidden="true"><g id="ticks"></g><circle r="82" fill="none" stroke="rgba(60,38,10,.14)" stroke-width="9"/><circle id="arc" r="82" fill="none" stroke="#1f6f43" stroke-width="9" transform="rotate(-90)"/><line id="hand" y1="10" y2="-72" stroke="#1b2c2e" stroke-width="2.6" stroke-linecap="round"/><circle r="4.5" fill="#0f666c"/></svg><div><b id="ringt">72:00</b><small data-t="hud_left"></small></div></div></section>
 <section class="film" id="act3" data-s="3"><div class="panel"><span class="mono kick" data-t="k3"></span><h2 class="scr" data-t="t3"></h2><p data-t="b3"></p></div>
  <div class="card"><div class="sq" id="sqL" role="group" aria-label="Field squares"></div><p class="big"><b id="sqn">0%</b> <span data-t="squares"></span></p><p id="sqv" class="verdict"></p></div></section>
 <section class="film" id="act4" data-s="4"><div class="panel"><span class="mono kick" data-t="k4"></span><h2 class="scr" data-t="t4"></h2><p data-t="b4"></p></div>
@@ -54,11 +53,11 @@
  <div class="two"><div><textarea id="sayin" rows="4" aria-label="What happened"></textarea><div class="chips" id="saytry"></div></div><div><p class="marked dv" id="saymark"></p><dl class="facts" id="sayfacts"></dl></div></div></section>
 <section class="door" id="door"><header><h2 data-t="door_t"></h2><p data-t="door_b"></p></header><form id="doorf" class="ctl"></form><div class="doors" id="doors"></div></section>
 <section class="prom"><h2 data-t="prom_t"></h2><ol><li><b data-t="p1"></b><p data-t="p1b"></p></li><li><b data-t="p2"></b><p data-t="p2b"></p></li><li><b data-t="p3"></b><p data-t="p3b"></p></li></ol></section>
-<section class="feat" id="features"><header><h2 data-t="feat_t"></h2><p data-t="feat_b"></p></header><div class="fg" id="fg"></div></section>
+<section class="feat" id="features"><header><h2 data-t="feat_t"></h2><p data-t="feat_b"></p></header><div class="fgs" id="fg"></div></section>
 <section class="cheat" id="seal"><header><h2 data-t="break_t"></h2><p data-t="break_b"></p></header><div class="two"><form id="cheatf"></form><div><div class="links2" id="chain"></div><p id="cheatv" class="verdict" aria-live="polite"></p><button class="btn" type="button" id="cheatc" data-t="check"></button><button class="btn ghost" type="button" id="cheatr" data-t="reset"></button></div></div></section>
 <section class="proof" id="proof"><header><h2 data-t="proof_t"></h2><p data-t="proof_b"></p></header><button class="btn" type="button" id="benchb" data-t="run"></button><p class="big" id="benchn" aria-live="polite"></p><div class="bench" id="bench"></div></section>
 <section class="faq" id="faq"><h2 data-t="faq_t"></h2><div id="faqs"></div></section>
-<section class="end"><h2 data-t="end_t"></h2><a class="btn mag" href="#signin" data-t="cta"></a><a class="btn ghost mag" href="#demo" data-t="cta_demo"></a></section>
+<section class="end"><div class="panel"><h2 data-t="end_t"></h2><a class="btn mag" href="#signin" data-t="cta"></a><a class="btn ghost mag" href="#demo" data-t="cta_demo"></a></div></section>
 <footer><a class="logo" href="#hero"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#logo"/></svg>Fasal Praman</a><p>Team Mariners: Aaradhya Jain, Aaditya Kore, Vivan Chheda, Vivaan Bhimani</p><p id="fsrc"></p><p>3D: three.js (MIT), tree leaves, bark and soil from EZ-Tree (MIT), grass from OpenGameArt (CC BY 3.0). Wheat modelled and ray-traced by us. Names and field are sample data.</p><p><button type="button" class="link" id="viewsw" data-t="view_sw"></button></p></footer>
 </div></main>
 <div class="dock" id="dock" aria-hidden="true"><a href="#hero">16:30</a><a href="#act1">18:36</a><a href="#act2">02:14</a><a href="#act3">06:24</a><a href="#act4">07:30</a><a href="#act5">09:30</a></div>
@@ -75,7 +74,7 @@
 <div id="print" aria-hidden="true"></div>
 
 <!-- Bujji -->
-<div id="bujji"><div id="bub" role="dialog" aria-label="Bujji"><b>Bujji</b><div id="blog" aria-live="polite"></div><div class="chips" id="bch"></div><form id="bf"><input id="bi" autocomplete="off" aria-label="Ask Bujji"><button class="btn sm" aria-label="Send">→</button></form></div>
+<div id="bujji"><div id="bub" role="dialog" aria-label="Bujji"><b>Bujji</b><div id="blog" aria-live="polite"></div><div class="chips" id="bch"></div><form id="bf"><input id="bi" autocomplete="off" aria-label="Ask Bujji"><button class="btn sm" aria-label="Send">OK</button></form></div>
  <button id="bot" type="button" aria-label="Ask Bujji, the scarecrow"><svg viewBox="0 0 76 92" aria-hidden="true"><path d="M38 44v46M6 56h64" stroke="#6b4a26" stroke-width="4"/><path d="M6 56l-5 5m5-5-5-3m69 3 5 5m-5-5 5-3" stroke="#c89a3c" stroke-width="2"/><path d="M20 52h36l6 32H14Z" fill="#d9cdb0" stroke="#1f1608" stroke-width="2"/><path d="M20 28c0-9 7-15 18-15s18 6 18 15-6 17-18 17-18-8-18-17Z" fill="#3a2a22" stroke="#1f1608" stroke-width="2"/><path d="M27 13c3-5 19-5 22 0" fill="none" stroke="#d9661f" stroke-width="6" stroke-linecap="round"/><g class="eye"><circle cx="31" cy="28" r="3.6" fill="#fff"/><circle cx="45" cy="28" r="3.6" fill="#fff"/></g><path d="M31 37q7 4 14 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
 <div id="toast" role="status"></div>
 <script type="module" src="js/app.js"></script>
