@@ -6,6 +6,12 @@ export const SOURCES = {
   wild: { t: 'Committee report: wild animal attack and paddy inundation', by: 'PMFBY portal', u: 'https://pmfby.amnex.co.in/pmfby/pdf/committee_report_for_defining_modalities_of_croploss_by_wild_animal_attack.pdf', k: 'official' },
   mh: { t: 'Maharashtra crop insurance, order of 3 July 2026', by: 'The Wire, 21 Dec 2026', u: 'https://m.thewire.in/article/agriculture/maharashtras-crop-insurance-who-paid-who-gained-and-who-carries-the-drought', k: 'news' },
   ls: { t: 'Lok Sabha reply 1451, 28 July 2026', by: 'Ministry of Agriculture', u: 'https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1451_UUgaV5.pdf', k: 'official' },
+  pib: { t: 'PMFBY factsheet, 29 August 2026', by: 'Press Information Bureau', u: 'https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/aug/doc_9735_20260829_18493301.pdf', k: 'official' },
+  nat: { t: 'National relief rates for 2026-31, set on 26 October 2026', by: 'Vartha Bharati', u: 'https://english.varthabharati.in/karnataka/karnataka-seeks-rs-22400-cr-drought-relief-from-centre-urges-early-release-2287835', k: 'news' },
+  guj: { t: 'Gujarat Kisan Sahay Yojana, checked 24 November 2026', by: 'Katyayani Organics', u: 'https://www.katyayaniorganics.com/blog/mukhyamantri-kisan-sahay-yojana-gujarat', k: 'guide' },
+  tel: { t: 'Telangana not listed for this rabi season, checked 24 December 2026', by: 'BhumiAI', u: 'https://bhumiai.in/crop-insurance', k: 'guide' },
+  del: { t: 'Delhi order of 18 July 2026', by: 'Revenue Department, Delhi', u: 'https://revenue.delhi.gov.in/sites/default/files/revenue/important-news/order.pdf', k: 'official' },
+  nag: { t: 'Nagaland prepares to start PMFBY', by: 'Morung Express', u: 'https://morungexpress.com/agri-dept-conducts-awareness-programme-on-pmfby', k: 'news' },
   rates: { t: 'Revised relief rates, 7 Dec 2026', by: 'Prahaar, also reported by Sakal and News18 Marathi', u: 'https://www.prahaar.in/2026/12/07/maharashtra-farmer-crop-damage-compensation-new-rates-2026/', k: 'news' },
   sdrf: { t: 'New relief rates, Maharashtra GR of 7 Dec 2026', by: 'HumAinOne (independent guide)', u: 'https://humainone.in/maharashtra/nuksan-bharpai-new-rates-2026/', k: 'guide' }
 };
@@ -61,24 +67,26 @@ export function lastAt(hhmm, now = Date.now()) { const [h, m] = hhmm.split(':').
 export function clock(event, now = Date.now()) { const ms = 72 * 36e5 - (now - event), left = Math.max(0, ms), h = Math.floor(left / 36e5), m = Math.floor(left % 36e5 / 6e4); return { left: left / 36e5, txt: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, state: ms <= 0 ? 'over' : left < 12 * 36e5 ? 'red' : left < 36 * 36e5 ? 'amber' : 'ok' }; }
 
 /* ---------- which door: insurance or relief ---------- */
-export function doors({ state = 'mh', cause = 'hail', pct = 0, acres = 0, crop = 'wheat', hours = 0, insured = true, water, harvested = null, scheme = 'yes' }) {
+export function doors({ state = 'mh', cause = 'hail', pct = 0, acres = 0, crop = 'wheat', hours = 0, insured = true, water, harvested = null, scheme = null }) {
   const ins = { id: 'insurance', src: ['og'] }, rel = { id: 'relief', src: ['sdrf'] };
   const local = LOCAL.includes(cause) || (cause === 'flood' && crop === 'paddy'), late = hours > 72;
-  // scheme: does the national crop insurance run in this state? 'no' = the ministry says it does not, 'unsure' = the state is not in the ministry's list
-  if (scheme === 'no') Object.assign(ins, { s: 'closed', why: 'noScheme', src: ['ls'] });
+  // scheme: set only where the national crop insurance does not run or is not confirmed: { s, why, src }
+  if (scheme?.s === 'closed') Object.assign(ins, scheme);
   else if (!insured) Object.assign(ins, { s: 'closed', why: 'noPolicy' });
   else if (state === 'mh') Object.assign(ins, { s: 'check', why: late ? 'mhLate' : 'mhYield', src: ['mh', 'og'] });
-  else if (scheme === 'unsure') Object.assign(ins, late ? { s: 'late', why: 'late' } : { s: 'check', why: 'stCheck', src: ['ls', 'og'] });
+  else if (scheme) Object.assign(ins, scheme);
   else if (harvested != null) Object.assign(ins, harvested > 14 ? { s: 'closed', why: 'post14' } : late ? { s: 'late', why: 'late' } : { s: 'open', why: 'post' });
   else if (cause === 'animal') Object.assign(ins, late ? { s: 'late', why: 'late', src: ['wild'] } : { s: 'check', why: 'animal', src: ['wild'] });
   else if (local) Object.assign(ins, late ? { s: 'late', why: 'late' } : { s: 'open', why: 'local' });
   else Object.assign(ins, { s: 'check', why: 'area' });
-  const ha = acres * .404686, w = water || CROPS[crop]?.w || 'irrigated';
-  if (state !== 'mh') Object.assign(rel, { s: pct > 33 ? 'check' : 'closed', why: pct > 33 ? 'relOther' : 'under33' });
+  const ha = Math.min(2, acres * .404686), // relief is paid for 2 hectares at most
+    w = water || CROPS[crop]?.w || 'irrigated';
+  if (state !== 'mh' && pct > 33 && (LOCAL.includes(cause) || cause === 'flood')) Object.assign(rel, { s: 'check', why: 'relNat', amount: Math.round(ha * RATES[w]), rate: RATES[w], ha: Math.round(ha * 100) / 100, water: w, src: ['nat'] });
+  else if (state !== 'mh') Object.assign(rel, { s: pct > 33 ? 'check' : 'closed', why: pct > 33 ? 'relOther' : 'under33' });
   else if (cause === 'animal') Object.assign(rel, { s: 'closed', why: 'relAnimal' });
   else if (pct > 33) Object.assign(rel, { s: 'open', why: 'over33', amount: Math.round(ha * RATES[w]), rate: RATES[w], ha: Math.round(ha * 100) / 100, water: w });
   else Object.assign(rel, { s: 'closed', why: 'under33' });
-  const best = ins.s === 'open' ? 'insurance' : rel.s === 'open' ? 'relief' : ins.s === 'check' ? 'insurance' : rel.s === 'check' ? 'relief' : 'none';
+  const best = scheme && rel.s !== 'closed' ? 'relief' : ins.s === 'open' ? 'insurance' : rel.s === 'open' ? 'relief' : ins.s === 'check' ? 'insurance' : rel.s === 'check' ? 'relief' : 'none';
   return { ins, rel, best };
 }
 

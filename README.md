@@ -201,7 +201,7 @@ The official alerts need the Vercel function, so they only appear on the deploye
 |---|---|
 | Reading Marathi, Hindi, English and mixed text with exact quotes, for 8 crops and 7 causes | Other Indian languages |
 | Damage count, photo checks, seal, report, letter, signed QR card | Filing the claim. The farmer gives it to the Crop Insurance app, 14447 or the talathi |
-| Insurance or relief check with sources and the date we checked them | A rule table for every state. The app uses the state of the chosen village, or asks for it. Outside Maharashtra it gives the general PMFBY rule and no relief amount. Punjab does not run PMFBY and 11 other states and territories are not in the ministry's list, so there the app does not say insurance is open |
+| Insurance or relief check with sources and the date we checked them | A rule table for every state. The app uses the state of the chosen village, or asks for it. Outside Maharashtra it gives the general PMFBY rule and relief at the national rate (2026-31, 2 hectares at most), which a state may change. PMFBY runs in 25 states and territories; for the other 11 the app shows what we found, such as Gujarat's own scheme, with the source |
 | Live weather, satellite, official alerts and map | Official IMD station data |
 | Sign-in by phone code or email, kept in one browser. The code is shown on screen | Real SMS, a server, and sync between a farmer's phone and the officer's desk |
 | Officer desk with eight sample farms | A pilot with real farmers and officers |
