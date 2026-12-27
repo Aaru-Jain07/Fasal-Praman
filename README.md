@@ -1,6 +1,6 @@
 <div align="center">
 
-# Fasal Praman
+<a href="https://fasal-praman.vercel.app"><img src="docs/banner.svg" width="100%" alt="Fasal Praman. Crop damaged? Have a report by morning."></a>
 
 **Live site: https://fasal-praman.vercel.app**
 
