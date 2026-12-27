@@ -27,8 +27,8 @@
 |---|---|
 | **What it is** | A website for farmers whose crop is damaged by hail, rain or animals. The farmer tells what happened, marks the damaged squares, takes four photos and gets a report. The village officer (talathi) can check the reports, plan visits and see who is still waiting. |
 | **Try it** | Open https://fasal-praman.vercel.app → **Open the demo**. No sign-up. A [guided tour](https://fasal-praman.vercel.app/#tour) starts every time, and a second one starts when you switch to **Village officer**. |
-| **Why we made it** | In 2026-27 Maharashtra pays crop insurance once, on the average yield of the area, so a claim for one field may not be paid. Government relief can pay, but it needs a panchnama and more than 33% loss. Many farmers do not know this, and some do not get the money because e-KYC or Farmer ID is not done. |
-| **What is different** | It checks what could stop the money, like e-KYC, Farmer ID or the name on the 7/12 · It tells the farmer whether to ask for insurance or relief, and shows the rule · It keeps track until the money comes and writes reminder letters · The officer can call everyone with missing papers to one camp |
+| **Why we made it** | In 2026-27 Maharashtra pays crop insurance once, on the average yield of the area, so a claim for one field may not be paid. Government relief can pay, but it needs a panchnama and more than 33% loss. In other states the rules differ again. Many farmers do not know this, and some do not get the money because e-KYC or Farmer ID is not done. |
+| **What is different** | It checks what could stop the money, like e-KYC, Farmer ID or the name on the 7/12 · It tells the farmer whether to ask for insurance or relief in his own state, and shows the rule · It keeps track until the money comes and writes reminder letters · The officer can call everyone with missing papers to one camp |
 | **Real connections** | Open-Meteo weather · live hail risk for all 785 districts · NASA satellite pictures · NDMA official alerts · OpenStreetMap · Google Maps routes · WhatsApp |
 | **Runs on** | Any laptop or phone. The pictures are drawn as lines on a plain 2D canvas, so no graphics card is needed. The site itself is under 1 MB. A village list loads only when its district is chosen (180 KB at most). |
 | **Honest limits** | It prepares a claim and does not file one. Accounts stay in one browser for now. [Full list ↓](#-what-is-real-and-what-is-not-yet) |
@@ -40,7 +40,8 @@
 3. **Replay the night.** Drag through the storm hour by hour.
 4. **Continue → Count.** Drag over the squares. The wheat goes down under your pointer and the percentage follows.
 5. **Photos.** Use the four sample photos, press **seal**, then **secretly edit photo 2**. The app shows that the photo was changed.
-6. **Where to ask.** Above 33% loss it says to ask for government relief, with the amount and the rule. Change the state to see a different answer.
+6. **Where to ask.** Above 33% loss it says to ask for government relief, with the amount and the rule. Change the state to Punjab, Gujarat or West Bengal and the answer changes.
+   Then open **State map** and pick any state, district, taluka and village.
 7. **Report.** Open the signed QR card, the letter to the tahsildar and the print view.
 8. **Switch to Village officer** in the top bar: Village, Queue, Pending, Board, Route, Storm proof, Summary, Ledger. Open a sealed farm, tick the checklist and enter your own count.
 9. Press **Ctrl K** to jump to any farm, or ask **Bujji**, the scarecrow, how many hours are left.
@@ -52,6 +53,7 @@
 <tr><td width="50%"><img src="docs/where.jpg" alt="Where to ask first, with the amount and the rule"><br>Where to ask first, with the amount and the rule</td><td width="50%"><img src="docs/money.jpg" alt="Will the money reach me?"><br>Will the money reach me?</td></tr>
 <tr><td width="50%"><img src="docs/questions.jpg" alt="21 questions farmers ask"><br>21 questions farmers ask</td><td width="50%"><img src="docs/tour.jpg" alt="The guided tour"><br>The guided tour</td></tr>
 <tr><td width="50%"><img src="docs/village.jpg" alt="Village officer: the village after the storm"><br>Village officer: the village after the storm</td><td width="50%"><img src="docs/pending.jpg" alt="Village officer: pending work"><br>Village officer: pending work</td></tr>
+<tr><td width="50%"><img src="docs/statemap.jpg" alt="State map with state, district, taluka and village lists"><br>State map: pick any state, district, taluka and village</td><td width="50%"><img src="docs/punjab.jpg" alt="Where to ask, for a farmer in Punjab"><br>Where to ask, for a farmer in Punjab</td></tr>
 </table>
 
 ![Ledger: a step changed after sealing shows in red](docs/ledger.jpg)
@@ -76,7 +78,7 @@ The artists of this tradition are the Warli people. We are students who drew the
 | 🗣️ **Tell** | Speak or type in Marathi, Hindi, English or a mix. The app picks out the crop, cause, time, area and survey number, and asks for anything that is missing. |
 | 🌾 **Count** | The field is 100 squares. Tap or drag the flattened ones. |
 | 📷 **Photos** | Four guided photos. Each is checked for blur, darkness, repeats and location, then sealed. |
-| 🚪 **Where to ask** | Insurance or relief, with the reason, an estimate and a link to the rule. Also what the loss is worth at your own yield and price. |
+| 🚪 **Where to ask** | Insurance or relief for the farmer's own state, with the reason, an estimate and a link to the rule. Also what the loss is worth at your own yield and price. |
 | 📄 **Report** | Report, letter to the tahsildar, WhatsApp, print or PDF, calendar reminder, read aloud, signed QR card. |
 | ⛈️ **Sky watch** | Hail risk for seven days, official alerts, and notifications while the site is open. |
 | 🗺️ **State map** | Choose a state, district, taluka and village: 36 states and union territories, 785 districts and about 10.3 lakh villages and hamlets. The map colours every district by live hail risk. Sky watch and From space use the same lists. |
@@ -111,11 +113,13 @@ The artists of this tradition are the Warli people. We are students who drew the
 ```mermaid
 flowchart LR
   subgraph Browser
-    L[Landing wall] --> S[Sign-in] --> C[Command centres<br>farmer · officer]
+    L[Landing wall] --> S[Sign-in] --> C[The app<br>farmer · officer]
     C --> EN[engine.js<br>facts · clock · where to ask · seal]
     C --> FD[field.js<br>risk · neighbours · queue · route · card]
     C --> PH[photo.js<br>blur · repeats · GPS]
     EN --> ST[(This browser's storage)]
+    C --> SM[state.js<br>states, districts, villages]
+    SM --> GEO[(public/geo<br>one file per district)]
     C --> W[warli.js<br>the painted village]
     L --> W
   end
@@ -151,7 +155,8 @@ stateDiagram-v2
   Ready --> Reported: docket number saved
   Ready --> Visited: officer's count
   Reported --> Visited: officer's count
-  Visited --> [*]
+  Visited --> Visited: counts disagree, count again together
+  Visited --> [*]: money received
 ```
 
 ### Insurance or relief?
@@ -163,9 +168,15 @@ flowchart TD
   M --> D{Loss above 33%?}
   D -->|yes| R[Relief: open.<br>Ask the talathi for a panchnama]
   D -->|no| N[Relief: closed.<br>Still report to 14447]
-  S -->|Other states| T{Hail, flood on fields, cloudburst,<br>landslide or lightning fire?}
-  T -->|yes, within 72 hours| I[Insurance: open, if the state<br>has notified this cover]
-  T -->|no| Q[Ask first]
+  S -->|25 states and territories<br>with national crop insurance| T{Hail, flood on fields, cloudburst,<br>landslide or lightning fire?}
+  T -->|yes| I[Insurance: open, if the state has<br>notified this cover. Report in 72 hours]
+  T -->|no| Q[Insurance: ask first]
+  S -->|The other states| O[That state's own scheme if we found one,<br>such as Gujarat, or the right office to ask]
+  I --> X{Loss above 33%?}
+  Q --> X
+  O --> X
+  X -->|yes| Y[Relief: ask for it.<br>National rate shown, 2 hectares at most]
+  X -->|no| Z[Relief: closed.<br>Still report the loss]
 ```
 
 No AI decides anything here. `public/js/engine.js` is plain rules, and the same file runs on the landing page, in the app and in the tests.
@@ -201,7 +212,8 @@ The official alerts need the Vercel function, so they only appear on the deploye
 |---|---|
 | Reading Marathi, Hindi, English and mixed text with exact quotes, for 8 crops and 7 causes | Other Indian languages |
 | Damage count, photo checks, seal, report, letter, signed QR card | Filing the claim. The farmer gives it to the Crop Insurance app, 14447 or the talathi |
-| Insurance or relief check with sources and the date we checked them | A rule table for every state. The app uses the state of the chosen village, or asks for it. Outside Maharashtra it gives the general PMFBY rule and relief at the national rate (2026-31, 2 hectares at most), which a state may change. PMFBY runs in 25 states and territories; for the other 11 the app shows what we found, such as Gujarat's own scheme, with the source |
+| Insurance or relief answer for every state, with the source. It uses the state of the chosen village, or asks for it | Detailed state rules outside Maharashtra. There we show the general insurance rule and the national relief rate, which a state may change |
+| Village lists for 34 of the 36 states and territories | Lists for Andaman & Nicobar and Lakshadweep. Search by name works there |
 | Live weather, satellite, official alerts and map | Official IMD station data |
 | Sign-in by phone code or email, kept in one browser. The code is shown on screen | Real SMS, a server, and sync between a farmer's phone and the officer's desk |
 | Officer desk with eight sample farms | A pilot with real farmers and officers |
@@ -210,19 +222,25 @@ The official alerts need the Vercel function, so they only appear on the deploye
 - Our reading test is 26 sentences we wrote ourselves: 85 of 85 facts found, none invented. It guards against mistakes in new versions. It is not field accuracy.
 - The hail risk level is our own simple rule on forecast data. Official warnings come first.
 - "Storm proof" shows whether neighbours agree. A farm that stands alone is marked for a closer look, never as false.
-- Village lists come from the PMGSY habitation data. Andaman & Nicobar and Lakshadweep have no list, and some places are missing or spelled differently, so search by name also works. District borders are from December 2023.
+- Village lists come from the PMGSY habitation data. Some places are missing or spelled differently, so search by name also works. District borders are from December 2023.
 - Names, fields and the demo weather are sample data.
 
 ## 📚 Rules and sources
 
-Checked on 23 December 2026. Confirm with 14447 or the taluka agriculture office before relying on them.
+Maharashtra rules checked on 23 December 2026, other states on 27 December 2026. Confirm with 14447 or the taluka agriculture office before relying on them.
 
 | Rule | Source |
 |---|---|
 | Report a local calamity within 72 hours | [PMFBY Revised Operational Guidelines](https://pmfby.gov.in/pdf/Revised_Operational_Guidelines.pdf) (official) |
 | Wild-animal damage and paddy inundation | [Committee report](https://pmfby.amnex.co.in/pmfby/pdf/committee_report_for_defining_modalities_of_croploss_by_wild_animal_attack.pdf) (official) |
 | Maharashtra pays insurance once, on area yield | [The Wire, 21 Dec 2026](https://m.thewire.in/article/agriculture/maharashtras-crop-insurance-who-paid-who-gained-and-who-carries-the-drought) (news) |
-| Relief per hectare above 33% loss: ₹11,000 rain-fed, ₹22,000 irrigated, ₹30,000 perennial | [Guide to the GR of 7 Dec 2026](https://humainone.in/maharashtra/nuksan-bharpai-new-rates-2026/) and [Prahaar](https://www.prahaar.in/2026/12/07/maharashtra-farmer-crop-damage-compensation-new-rates-2026/) (independent site and news, not the GR itself) |
+| Maharashtra relief per hectare above 33% loss, 2 hectares at most: ₹11,000 rain-fed, ₹22,000 irrigated, ₹30,000 perennial | [Guide to the GR of 7 Dec 2026](https://humainone.in/maharashtra/nuksan-bharpai-new-rates-2026/) and [Prahaar](https://www.prahaar.in/2026/12/07/maharashtra-farmer-crop-damage-compensation-new-rates-2026/) (independent site and news, not the GR itself) |
+| National relief rate for 2026-31: the same three amounts, 2 hectares at most. A state may change them | [Vartha Bharati, Oct 2026](https://english.varthabharati.in/karnataka/karnataka-seeks-rs-22400-cr-drought-relief-from-centre-urges-early-release-2287835) (news) |
+| Which states run the national crop insurance | [Lok Sabha reply 1451, 28 July 2026](https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1451_UUgaV5.pdf) and [PIB factsheet, Aug 2026](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/aug/doc_9735_20260829_18493301.pdf) (official) |
+| Delhi's own help | [Delhi Revenue Department order](https://revenue.delhi.gov.in/sites/default/files/revenue/important-news/order.pdf) (official) |
+| Gujarat's Kisan Sahay Yojana | [Katyayani Organics](https://www.katyayaniorganics.com/blog/mukhyamantri-kisan-sahay-yojana-gujarat) (a company's guide, not official) |
+| Telangana not listed this rabi season | [BhumiAI](https://bhumiai.in/crop-insurance) (independent site) |
+| Nagaland preparing to start | [Morung Express](https://morungexpress.com/agri-dept-conducts-awareness-programme-on-pmfby) (news) |
 
 ### Why these features
 
@@ -243,7 +261,7 @@ public/js/field.js     hail risk, neighbour check, queue, route, signed card
 public/js/live.js      weather, satellite, alerts, map tiles
 public/js/photo.js     blur, darkness, repeat-photo and GPS checks
 public/js/qr.js        QR maker
-public/js/console.js   both command centres
+public/js/console.js   the app: farmer and officer pages
 public/js/app.js       landing, sign-in, routing
 public/js/warli.js     the painted village: people, animals, weather, map, all on a 2D canvas
 public/js/after.js     money check, tracker, reminder, farmer questions, officer lists and totals
