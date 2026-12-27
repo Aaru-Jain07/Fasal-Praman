@@ -9,8 +9,8 @@
 ### Hail damaged your crop at night? Tell the app what happened, mark the damage, take four photos, and your report is ready by morning.
 
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
-![Rule tests](https://img.shields.io/badge/rule%20tests-30-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-156-b8410e?style=for-the-badge)
+![Rule tests](https://img.shields.io/badge/rule%20tests-31-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-158-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -186,14 +186,14 @@ No AI decides anything here. `public/js/engine.js` is plain rules, and the same 
 git clone https://github.com/Aaru-Jain07/Fasal-Praman.git
 cd Fasal-Praman
 python dev_server.py     # http://localhost:8000, nothing to install
-npm test                 # 30 tests, Node 22
+npm test                 # 31 tests, Node 22
 ```
 
 The official alerts need the Vercel function, so they only appear on the deployed site.
 
 **Deploy:** import the repo in Vercel and press Deploy. `vercel.json` has every setting, and there are no keys to add.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 156 checks. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 158 checks. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
@@ -201,7 +201,7 @@ The official alerts need the Vercel function, so they only appear on the deploye
 |---|---|
 | Reading Marathi, Hindi, English and mixed text with exact quotes, for 8 crops and 7 causes | Other Indian languages |
 | Damage count, photo checks, seal, report, letter, signed QR card | Filing the claim. The farmer gives it to the Crop Insurance app, 14447 or the talathi |
-| Insurance or relief check with sources and the date we checked them | A rule table for every state. Outside Maharashtra it gives the general PMFBY rule |
+| Insurance or relief check with sources and the date we checked them | A rule table for every state. The app uses the state of the chosen village, or asks for it. Outside Maharashtra it gives the general PMFBY rule and no relief amount |
 | Live weather, satellite, official alerts and map | Official IMD station data |
 | Sign-in by phone code or email, kept in one browser. The code is shown on screen | Real SMS, a server, and sync between a farmer's phone and the officer's desk |
 | Officer desk with eight sample farms | A pilot with real farmers and officers |
