@@ -9,8 +9,8 @@
 ### Hail damaged your crop at night? Tell the app what happened, mark the damage, take four photos, and your report is ready by morning.
 
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
-![Rule tests](https://img.shields.io/badge/rule%20tests-29-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-151-b8410e?style=for-the-badge)
+![Rule tests](https://img.shields.io/badge/rule%20tests-30-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-156-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -29,8 +29,8 @@
 | **Try it** | Open https://fasal-praman.vercel.app → **Open the demo**. No sign-up. A [guided tour](https://fasal-praman.vercel.app/#tour) starts every time, and a second one starts when you switch to **Village officer**. |
 | **Why we made it** | In 2026-27 Maharashtra pays crop insurance once, on the average yield of the area, so a claim for one field may not be paid. Government relief can pay, but it needs a panchnama and more than 33% loss. Many farmers do not know this, and some do not get the money because e-KYC or Farmer ID is not done. |
 | **What is different** | It checks what could stop the money, like e-KYC, Farmer ID or the name on the 7/12 · It tells the farmer whether to ask for insurance or relief, and shows the rule · It keeps track until the money comes and writes reminder letters · The officer can call everyone with missing papers to one camp |
-| **Real connections** | Open-Meteo weather · live hail risk for 35 district towns · NASA satellite pictures · NDMA official alerts · OpenStreetMap · Google Maps routes · WhatsApp |
-| **Runs on** | Any laptop or phone. The pictures are drawn as lines on a plain 2D canvas, so no graphics card is needed. The whole site is under 1 MB. |
+| **Real connections** | Open-Meteo weather · live hail risk for all 785 districts · NASA satellite pictures · NDMA official alerts · OpenStreetMap · Google Maps routes · WhatsApp |
+| **Runs on** | Any laptop or phone. The pictures are drawn as lines on a plain 2D canvas, so no graphics card is needed. The site itself is under 1 MB. A village list loads only when its district is chosen (180 KB at most). |
 | **Honest limits** | It prepares a claim and does not file one. Accounts stay in one browser for now. [Full list ↓](#-what-is-real-and-what-is-not-yet) |
 
 ## ▶ Judge's 5-minute tour
@@ -79,7 +79,7 @@ The artists of this tradition are the Warli people. We are students who drew the
 | 🚪 **Where to ask** | Insurance or relief, with the reason, an estimate and a link to the rule. Also what the loss is worth at your own yield and price. |
 | 📄 **Report** | Report, letter to the tahsildar, WhatsApp, print or PDF, calendar reminder, read aloud, signed QR card. |
 | ⛈️ **Sky watch** | Hail risk for seven days, official alerts, and notifications while the site is open. |
-| 🗺️ **State map** | Live hail risk for 35 district towns of Maharashtra. Tap one for three days, or make it your place. |
+| 🗺️ **State map** | Choose a state, district, taluka and village: 36 states and union territories, 785 districts and about 10.3 lakh villages and hamlets. The map colours every district by live hail risk. Sky watch and From space use the same lists. |
 | 💪 **Proof strength** | A score out of 100 that shows what would still help, plus a spoken brief, alerts and a log of what happened. |
 | 🛰️ **From space** | NASA pictures of the area before and after the storm. If there has been no clear pass yet, it says so. |
 | 💰 **Will the money reach me?** | Five questions (Farmer ID, e-KYC, bank link, crop entry, name on the 7/12) show what could stop the payment and what to fix first. |
@@ -175,7 +175,7 @@ No AI decides anything here. `public/js/engine.js` is plain rules, and the same 
 | Source | Used for | If it does not answer |
 |---|---|---|
 | [Open-Meteo](https://open-meteo.com) | Hourly weather, 7-day risk, village search, ten years of rain for the same week | The page says so. A real account never gets sample weather |
-| [Open-Meteo](https://open-meteo.com), 35 towns in one call | State map | Says it could not be reached |
+| [Open-Meteo](https://open-meteo.com), all districts of a state in one call | State map | Says it could not be reached |
 | [NASA GIBS](https://earthdata.nasa.gov/gibs) | 30 m satellite pictures, 375 m daily view as backup | Says no clear picture was found |
 | [NDMA SACHET](https://sachet.ndma.gov.in) | Official warnings, through `api/alerts.js` | Links to the official site. Never reports "no warnings" when the feed fails |
 | [OpenStreetMap](https://www.openstreetmap.org) | The real map | Farm positions still show |
@@ -186,14 +186,14 @@ No AI decides anything here. `public/js/engine.js` is plain rules, and the same 
 git clone https://github.com/Aaru-Jain07/Fasal-Praman.git
 cd Fasal-Praman
 python dev_server.py     # http://localhost:8000, nothing to install
-npm test                 # 29 tests, Node 22
+npm test                 # 30 tests, Node 22
 ```
 
 The official alerts need the Vercel function, so they only appear on the deployed site.
 
 **Deploy:** import the repo in Vercel and press Deploy. `vercel.json` has every setting, and there are no keys to add.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 151 checks. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 156 checks. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
@@ -210,6 +210,7 @@ The official alerts need the Vercel function, so they only appear on the deploye
 - Our reading test is 26 sentences we wrote ourselves: 85 of 85 facts found, none invented. It guards against mistakes in new versions. It is not field accuracy.
 - The hail risk level is our own simple rule on forecast data. Official warnings come first.
 - "Storm proof" shows whether neighbours agree. A farm that stands alone is marked for a closer look, never as false.
+- Village lists come from the PMGSY habitation data. Andaman & Nicobar and Lakshadweep have no list, and some places are missing or spelled differently, so search by name also works. District borders are from December 2023.
 - Names, fields and the demo weather are sample data.
 
 ## 📚 Rules and sources
@@ -247,7 +248,8 @@ public/js/app.js       landing, sign-in, routing
 public/js/warli.js     the painted village: people, animals, weather, map, all on a 2D canvas
 public/js/after.js     money check, tracker, reminder, farmer questions, officer lists and totals
 public/js/icons.js     line icons
-public/js/state.js     Maharashtra outline and district towns
+public/js/state.js     state map, and loading of districts and villages
+public/geo/            borders and village lists, one small file per district
 public/js/daylight.js  light for every hour of the day
 public/js/sound.js     breeze, birds, bells, pump, rain, hail and clicks, made in code
 public/js/i18n.js      Marathi, Hindi, English
@@ -260,4 +262,4 @@ test/                  rule tests and the browser walk-through
 
 **Privacy:** photos and reports stay in the farmer's browser. The live pages send only a location or village name to their sources.
 
-**Credits:** Baloo 2 and Mukta by Ek Type (SIL OFL 1.1), state outline from @svg-maps/india (CC BY 4.0). Full list in [THIRD_PARTY.md](THIRD_PARTY.md).
+**Credits:** Baloo 2 and Mukta by Ek Type (SIL OFL 1.1), villages from PMGSY open data (Ministry of Rural Development, GODL-India). Full list in [THIRD_PARTY.md](THIRD_PARTY.md).
