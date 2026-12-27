@@ -155,8 +155,10 @@ stateDiagram-v2
   Ready --> Reported: docket number saved
   Ready --> Visited: officer's count
   Reported --> Visited: officer's count
-  Visited --> Visited: counts disagree, count again together
-  Visited --> [*]: money received
+  Visited --> Recount: counts disagree
+  Recount --> Agreed: counted together
+  Visited --> Agreed: counts agree
+  Agreed --> [*]: money received
 ```
 
 ### Insurance or relief?
