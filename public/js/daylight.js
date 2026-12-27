@@ -1,4 +1,4 @@
-// One hour in, the whole light out. Shared by the live 3D and the pre-rendered film.
+// One hour in, the whole light out. Used for the storm, the clock and the sounds.
 const lerp = (a, b, t) => a + (b - a) * t, sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /* ---------- the day: hour -> light (26.2 = 02:12 next morning) ---------- */

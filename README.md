@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="docs/hero.svg" alt="Fasal Praman: Hail hit your crop? Get your proof ready." width="100%">
+# Fasal Praman
 
-**Live:** https://fasal-praman.vercel.app · **Code:** https://github.com/Aaru-Jain07/Fasal-Praman
+**Live site: https://fasal-praman.vercel.app**
 
-### A hailstorm flattens the crop at 2 a.m. By morning the farmer has sealed photos, a damage count, a finished report, and knows which door to knock on.
+<a href="https://fasal-praman.vercel.app"><img src="docs/landing.jpg" width="92%" alt="First page of Fasal Praman, a village painted in the Warli style"></a>
 
-[![CI](https://github.com/Aaru-Jain07/Fasal-Praman/actions/workflows/ci.yml/badge.svg)](https://github.com/Aaru-Jain07/Fasal-Praman/actions/workflows/ci.yml)
+### Hail damaged your crop at night? Tell the app what happened, mark the damage, take four photos, and your report is ready by morning.
+
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
-![Rule tests](https://img.shields.io/badge/rule%20tests-23-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-91-b8410e?style=for-the-badge)
+![Rule tests](https://img.shields.io/badge/rule%20tests-29-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-151-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
 **Team Mariners** · Aaradhya Jain (leader) · Aaditya Kore · Vivan Chheda · Vivaan Bhimani
 
-<img src="docs/demo.webp" alt="Walk-through: the opening film, one night of hail, sign-in, the farmer's report and the village officer's desk" width="88%">
 
 </div>
 
@@ -25,86 +25,99 @@
 
 | | |
 |---|---|
-| **What it is** | A website that turns the first hours after a crop loss into proof. The farmer says what happened in their own words, marks the flattened squares, takes four photos and gets a sealed report. The village officer gets a desk to check and visit those reports. |
-| **Try it** | https://fasal-praman.vercel.app → **Open the demo**. No sign-up. A [guided tour](https://fasal-praman.vercel.app/#tour) starts every time, and a second one starts when you switch to **Village officer**. |
-| **Why now** | In 2026-27 Maharashtra pays crop insurance once, on the final yield of the area. A claim for one hail-hit field may not be paid. Disaster relief can pay, but it needs a panchnama and a loss above 33%. Farmers need to know which door is open, and arrive with proof. |
-| **What is new** | It answers **"which door?"** with the rule and its source beside the answer · the seal catches any later edit · neighbouring farms back each other up · anyone can check the signed QR card without a login |
+| **What it is** | A website for farmers whose crop is damaged by hail, rain or animals. The farmer tells what happened, marks the damaged squares, takes four photos and gets a report. The village officer (talathi) can check the reports, plan visits and see who is still waiting. |
+| **Try it** | Open https://fasal-praman.vercel.app → **Open the demo**. No sign-up. A [guided tour](https://fasal-praman.vercel.app/#tour) starts every time, and a second one starts when you switch to **Village officer**. |
+| **Why we made it** | In 2026-27 Maharashtra pays crop insurance once, on the average yield of the area, so a claim for one field may not be paid. Government relief can pay, but it needs a panchnama and more than 33% loss. Many farmers do not know this, and some do not get the money because e-KYC or Farmer ID is not done. |
+| **What is different** | It checks what could stop the money, like e-KYC, Farmer ID or the name on the 7/12 · It tells the farmer whether to ask for insurance or relief, and shows the rule · It keeps track until the money comes and writes reminder letters · The officer can call everyone with missing papers to one camp |
 | **Real connections** | Open-Meteo weather · live hail risk for 35 district towns · NASA satellite pictures · NDMA official alerts · OpenStreetMap · Google Maps routes · WhatsApp |
-| **Runs on** | Any laptop or phone. Strong graphics cards get live 3D, everything else gets the same scenes pre-rendered. |
+| **Runs on** | Any laptop or phone. The pictures are drawn as lines on a plain 2D canvas, so no graphics card is needed. The whole site is under 1 MB. |
 | **Honest limits** | It prepares a claim and does not file one. Accounts stay in one browser for now. [Full list ↓](#-what-is-real-and-what-is-not-yet) |
 
 ## ▶ Judge's 5-minute tour
 
 1. **The night.** Scroll the landing page: one field, from 16:30 through the 02:14 hail to the finished report at 09:30. Click once for sound.
-2. **Open the demo.** Bujji the scarecrow explains the sample village: 9 steps as the farmer, then 9 steps as the village officer. Switching the menu to **Village officer** starts the officer tour directly. Press **Next**, or **Play by itself**. [Start it here](https://fasal-praman.vercel.app/#tour). To explore alone, press **Skip** and follow the steps below.
+2. **Open the demo.** Bujji the scarecrow explains the sample village: 14 steps as the farmer, then 13 steps as the village officer. Switching the menu to **Village officer** starts the officer tour directly. Press **Next**, or **Play by itself** to watch both sides without pressing anything. [Start it here](https://fasal-praman.vercel.app/#tour). To explore alone, press **Skip** and follow the steps below.
 3. **Replay the night.** Drag through the storm hour by hour.
 4. **Continue → Count.** Drag over the squares. The wheat goes down under your pointer and the percentage follows.
-5. **Photos.** Use the four sample photos, press **seal**, then **secretly edit photo 2**. The seal catches it.
-6. **Door.** Above 33% the relief door opens, with the amount and the rule. Change the state and the answer changes.
+5. **Photos.** Use the four sample photos, press **seal**, then **secretly edit photo 2**. The app shows that the photo was changed.
+6. **Where to ask.** Above 33% loss it says to ask for government relief, with the amount and the rule. Change the state to see a different answer.
 7. **Report.** Open the signed QR card, the letter to the tahsildar and the print view.
-8. **Switch to Village officer** in the top bar: Village, Queue, Route, Storm proof, Ledger. Open a sealed farm and enter your own count.
+8. **Switch to Village officer** in the top bar: Village, Queue, Pending, Board, Route, Storm proof, Summary, Ledger. Open a sealed farm, tick the checklist and enter your own count.
 9. Press **Ctrl K** to jump to any farm, or ask **Bujji**, the scarecrow, how many hours are left.
 
-## 📸 Inside
+## 📸 Pictures
 
-The look comes from the farmhouse in the film: white limewash walls, a teal painted base and a marigold line. The type is Anek, drawn in Mumbai for Indian scripts and served from this site, so it also works offline.
+<table>
+<tr><td width="50%"><img src="docs/hail.jpg" alt="The storm at 02:14, on the first page"><br>The storm at 02:14, on the first page</td><td width="50%"><img src="docs/count.jpg" alt="Count: mark the flattened squares"><br>Count: mark the flattened squares</td></tr>
+<tr><td width="50%"><img src="docs/where.jpg" alt="Where to ask first, with the amount and the rule"><br>Where to ask first, with the amount and the rule</td><td width="50%"><img src="docs/money.jpg" alt="Will the money reach me?"><br>Will the money reach me?</td></tr>
+<tr><td width="50%"><img src="docs/questions.jpg" alt="21 questions farmers ask"><br>21 questions farmers ask</td><td width="50%"><img src="docs/tour.jpg" alt="The guided tour"><br>The guided tour</td></tr>
+<tr><td width="50%"><img src="docs/village.jpg" alt="Village officer: the village after the storm"><br>Village officer: the village after the storm</td><td width="50%"><img src="docs/pending.jpg" alt="Village officer: pending work"><br>Village officer: pending work</td></tr>
+</table>
 
-| Farmer | Village officer |
-|---|---|
-| <img src="docs/today.jpg" alt="Today: next step, 72-hour clock and reports over the field"> **Today.** The next step and the hours left | <img src="docs/village.jpg" alt="Village: eight farms pinned on the 3D village"> **Village.** Every farm, in 3D or on the real map |
-| <img src="docs/count.jpg" alt="Count: a ten by ten grid on the wheat, 46 percent flattened"> **Count.** 100 squares, one percent each | <img src="docs/queue.jpg" alt="Queue: farms ordered by score with the reasons shown"> **Queue.** Who to visit first, and why |
-| <img src="docs/tamper.jpg" alt="Photo 2 marked red after a secret edit"> **Photos.** An edited photo is caught | <img src="docs/stormproof.jpg" alt="Storm proof: which farms agree with each other"> **Storm proof.** Do nearby farms agree? |
-| <img src="docs/door.jpg" alt="Door: insurance says ask first, government relief is open"> **Door.** Which one can pay, with the source | <img src="docs/ledger.jpg" alt="Ledger: every step in order with its hash"> **Ledger.** Every step, locked to the one before |
+![Ledger: a step changed after sealing shows in red](docs/ledger.jpg)
 
-<details><summary><b>More pictures: the landing film, sign-in, sky watch, replay, route, report</b></summary>
+## 🎨 The look
 
-| | |
-|---|---|
-| <img src="docs/storm.jpg" alt="Landing: hail at 02:14 with the 72-hour clock"> | <img src="docs/land-count.jpg" alt="Landing: counting the damage at first light"> |
-| <img src="docs/signin.jpg" alt="Sign-in: lamps on the farmhouse light up as you type"> | <img src="docs/sky.jpg" alt="Sky watch: seven days of hail risk"> |
-| <img src="docs/replay.jpg" alt="Replay of the storm night at 02:14"> | <img src="docs/route.jpg" alt="Route: the shortest round for the officer"> |
-| <img src="docs/photos.jpg" alt="Four photos sealed"> | <img src="docs/report.jpg" alt="The finished report"> |
+The whole site is one painted village wall in the manner of **Warli painting**, the wall art of the Warli people of Palghar and Dahanu in Maharashtra: circles, triangles, squares and lines, with stick figures at work.
 
-</details>
+- **Two colours at a time.** Neel (indigo) lines and rice white on one flat wall colour. Haldi yellow is the main one. Red marks turbans, buns and warnings.
+- **The landing page is one long wall.** Scroll moves along it from 16:30 to 09:30: reaping, covering the crop, the hail, counting, the pond, and the tarpa dance when the report is ready.
+- **It moves.** People reap, carry, sweep and walk to the pond. The wheat leans away from your pointer. On the sign-in page the dance gains a dancer for every key you press.
+- **Bujji the scarecrow is the helper bot.** He says so beside his picture and has his own place in the bottom bar. The painting measures the words on every screen and stays clear of them.
+- **The app is laid out like a phone app.** Big icon tabs at the bottom, the painting on top, one page below. Map pages show the painted village beside the list.
+- **Type:** Baloo 2 for headings and Mukta for reading, both made for Devanagari and Latin, served from this site.
+
+The artists of this tradition are the Warli people. We are students who drew these pictures in code, and we say so on the page.
 
 ## 🧰 What it does
 
 | For the farmer | |
 |---|---|
-| 🗣️ **Tell** | Speak or type in Marathi, Hindi, English or a mix. Every fact is lifted with the farmer's exact words. What was not said is asked, one question at a time, and never guessed. |
+| 🗣️ **Tell** | Speak or type in Marathi, Hindi, English or a mix. The app picks out the crop, cause, time, area and survey number, and asks for anything that is missing. |
 | 🌾 **Count** | The field is 100 squares. Tap or drag the flattened ones. |
 | 📷 **Photos** | Four guided photos. Each is checked for blur, darkness, repeats and location, then sealed. |
-| 🚪 **Door** | Insurance or relief, with the reason, an estimate and a link to the rule. Also what the loss is worth at your own yield and price. |
+| 🚪 **Where to ask** | Insurance or relief, with the reason, an estimate and a link to the rule. Also what the loss is worth at your own yield and price. |
 | 📄 **Report** | Report, letter to the tahsildar, WhatsApp, print or PDF, calendar reminder, read aloud, signed QR card. |
 | ⛈️ **Sky watch** | Hail risk for seven days, official alerts, and notifications while the site is open. |
 | 🗺️ **State map** | Live hail risk for 35 district towns of Maharashtra. Tap one for three days, or make it your place. |
 | 💪 **Proof strength** | A score out of 100 that shows what would still help, plus a spoken brief, alerts and a log of what happened. |
 | 🛰️ **From space** | NASA pictures of the area before and after the storm. If there has been no clear pass yet, it says so. |
+| 💰 **Will the money reach me?** | Five questions (Farmer ID, e-KYC, bank link, crop entry, name on the 7/12) show what could stop the payment and what to fix first. |
+| 📬 **After the report** | Tracks told, panchnama, list and money. If a step is stuck, it writes a reminder with the dates. If the panchnama shows less damage than the farmer counted, it writes a letter asking to count again, and the officer sees the request under Pending. It also notices when the payment is lower than the estimate. |
+| ❓ **Questions farmers ask** | 21 short answers, read aloud on request, each marked with its source or as our advice. Bujji uses the same answers. |
+| 🤝 **For a neighbour** | One phone can make reports for others, with their name and permission in the sealed record. |
+| 🐄 **Other losses** | Animals, a collapsed house, or a crop that was already cut go into the same report. |
 | 🗂️ **Papers** | What to keep ready, with links to the official sites. |
 
 | For the village officer | |
 |---|---|
-| 🗺️ **Village** | All reports on the 3D village or OpenStreetMap, with area and relief totals. |
+| 🗺️ **Village** | All reports on the painted village or OpenStreetMap, with area and relief totals. |
+| 💰 **Money warning** | Shows which farms may not get their money, and why. |
 | ⏱️ **Queue** | Ordered by time left, damage and area. The points for each are shown. CSV download. |
+| 📋 **Pending** | Who asked for a panchnama and how long ago. Also who has no Farmer ID, e-KYC or bank link, with a message to call them all to one camp. |
+| 📅 **Visit date** | Pick a date on the Route page. The farmer sees it in the app, and there is a message to send on WhatsApp. |
+| ☑️ **Panchnama checklist** | Nine things to check in the field, saved with the visit. |
+| 💬 **Update the farmer** | Mark panchnama done, name on list or money received, and leave a note. The farmer sees it. |
+| 📊 **Summary** | Farms, damaged acres and relief estimate for each crop, ready to send to the tahsil office. |
 | 🗂️ **Board** | Every report by stage: draft, ready, reported, visited. |
 | 🧭 **Route** | The shortest round between waiting farms. Opens in Google Maps. |
 | 🤝 **Storm proof** | Farms within 5 km reporting the same kind of storm within 3 hours support each other. |
 | ⚖️ **Second count** | The officer's count beside the farmer's, with a flag when they fall on different sides of 33%. |
 | 🧪 **Test it yourself** | Runs the reading test, a tamper test, the 33% rule and a forged card on your own device (Rules page). |
-| 🔗 **Ledger and card check** | Every sealed step in order, and a checker for signed cards. |
+| 🔗 **Ledger and card check** | Each report's steps with their codes, checked again when the page opens. **Try it: change an old entry** shows what an edited report looks like. The box below it accepts a proof card link or a step code; **Try a sample card** fills one in. |
 
 ## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
   subgraph Browser
-    L[Landing film] --> S[Sign-in] --> C[Command centres<br>farmer · officer]
-    C --> EN[engine.js<br>facts · clock · doors · seal]
+    L[Landing wall] --> S[Sign-in] --> C[Command centres<br>farmer · officer]
+    C --> EN[engine.js<br>facts · clock · where to ask · seal]
     C --> FD[field.js<br>risk · neighbours · queue · route · card]
     C --> PH[photo.js<br>blur · repeats · GPS]
     EN --> ST[(This browser's storage)]
-    V{Graphics chip?} -->|strong| W[world.js<br>live 3D]
-    V -->|everything else| F[film.js<br>same scenes, pre-rendered]
+    C --> W[warli.js<br>the painted village]
+    L --> W
   end
   C --> OM[Open-Meteo]
   C --> GI[NASA GIBS]
@@ -112,7 +125,7 @@ flowchart LR
   C --> AL[api/alerts.js] --> SA[NDMA SACHET]
 ```
 
-### How a loss becomes proof
+### From damage to report
 
 ```mermaid
 sequenceDiagram
@@ -124,7 +137,7 @@ sequenceDiagram
   F->>P: 100 squares, four photos
   P->>P: compare with the village's hourly weather
   P->>P: seal every step (SHA-256 chain)
-  P->>F: which door, report, letter, signed QR card
+  P->>F: where to ask, report, letter, signed QR card
   O->>P: check the seal, visit, count again
   P->>O: do the two counts agree?
 ```
@@ -141,7 +154,7 @@ stateDiagram-v2
   Visited --> [*]
 ```
 
-### Which door?
+### Insurance or relief?
 
 ```mermaid
 flowchart TD
@@ -156,15 +169,6 @@ flowchart TD
 ```
 
 No AI decides anything here. `public/js/engine.js` is plain rules, and the same file runs on the landing page, in the app and in the tests.
-
-## 🎬 One farm, drawn two ways
-
-The farm is at work. Farmers cut and tie wheat, a woman sweeps the yard, bullocks drink at the pond, a tractor crosses the field and smoke rises from the kitchen. The bodies start from MakeHuman's free data. Cotton creases, faded dye, dusty hems and the checked gamcha are drawn by the shader, and the film is rendered in Full HD. We made the clothes, tools, bullocks, cart and every movement in code (`tools/people`, `public/js/people.js`). The village sounds are made in code too: koel, sparrows, crows, cowbells, a far temple bell, the water pump, and frogs at night.
-
-- **Live 3D** on strong graphics cards: three.js with wind, wheat that parts under the pointer, and 12 realism techniques: procedural noise, normal maps, roughness, ambient occlusion, soft shadows, light through leaves, planar reflection, water caustics, rim light, volumetric mist, bloom and ACES tone mapping.
-- **Film mode** everywhere else: the same scenes, rendered ahead of time by the same engine at full quality and played on a plain 2D canvas, with short loops for everything that moves. Marked squares still flatten the wheat, because each picture exists standing and flattened.
-
-The site chooses from the graphics chip. To choose by hand, add `?view=live` or `?view=film`, or use the link in the footer. `tools/film/render.cjs` makes the pictures again, and `tools/film/stamp.cjs` gives them a new address so browsers never mix old and new ones.
 
 ## 🌐 Live connections
 
@@ -182,14 +186,14 @@ The site chooses from the graphics chip. To choose by hand, add `?view=live` or 
 git clone https://github.com/Aaru-Jain07/Fasal-Praman.git
 cd Fasal-Praman
 python dev_server.py     # http://localhost:8000, nothing to install
-npm test                 # 23 tests, Node 22
+npm test                 # 29 tests, Node 22
 ```
 
 The official alerts need the Vercel function, so they only appear on the deployed site.
 
 **Deploy:** import the repo in Vercel and press Deploy. `vercel.json` has every setting, and there are no keys to add.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 91 checks. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 151 checks. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
@@ -197,7 +201,7 @@ The official alerts need the Vercel function, so they only appear on the deploye
 |---|---|
 | Reading Marathi, Hindi, English and mixed text with exact quotes, for 8 crops and 7 causes | Other Indian languages |
 | Damage count, photo checks, seal, report, letter, signed QR card | Filing the claim. The farmer gives it to the Crop Insurance app, 14447 or the talathi |
-| Door check with sources and the date we checked them | A rule table for every state. Outside Maharashtra it gives the general PMFBY rule |
+| Insurance or relief check with sources and the date we checked them | A rule table for every state. Outside Maharashtra it gives the general PMFBY rule |
 | Live weather, satellite, official alerts and map | Official IMD station data |
 | Sign-in by phone code or email, kept in one browser. The code is shown on screen | Real SMS, a server, and sync between a farmer's phone and the officer's desk |
 | Officer desk with eight sample farms | A pilot with real farmers and officers |
@@ -219,6 +223,17 @@ Checked on 23 December 2026. Confirm with 14447 or the taluka agriculture office
 | Maharashtra pays insurance once, on area yield | [The Wire, 21 Dec 2026](https://m.thewire.in/article/agriculture/maharashtras-crop-insurance-who-paid-who-gained-and-who-carries-the-drought) (news) |
 | Relief per hectare above 33% loss: ₹11,000 rain-fed, ₹22,000 irrigated, ₹30,000 perennial | [Guide to the GR of 7 Dec 2026](https://humainone.in/maharashtra/nuksan-bharpai-new-rates-2026/) and [Prahaar](https://www.prahaar.in/2026/12/07/maharashtra-farmer-crop-damage-compensation-new-rates-2026/) (independent site and news, not the GR itself) |
 
+### Why these features
+
+| Real problem | Source |
+|---|---|
+| About ₹161 crore of relief for Konkan was reported stuck because some 83,000 farmers had no Farmer ID or e-KYC | [Urban Acres, citing Loksatta, Sept 2026](https://urbanacres.in/konkan-farmer-aid-shows-the-limits-of-digital-relief-delivery/) |
+| Farmers in Beed said they were still waiting in 2026 for their full 2025 payout | [ETV Bharat](https://www.etvbharat.com/en/state/2026-drought-is-here-but-2025-assistance-is-yet-to-come-maharashtra-farmers-doubt-fadnavis-promises-enn26092800794) |
+| Women who farm face problems when the 7/12 is not in their name | [BehanBox](https://behanbox.com/?p=19548) |
+| Agents and fraudsters target farmers in distress | [Moneylife](https://www.moneylife.in/article/fraud-alert-drought-debt-and-the-mule-account-trap-facing-maharashtras-farmers/81899.html) |
+
+The money check is our own list of common reasons, not an official test. We have not checked it with a tahsil office yet.
+
 <details><summary><b>🗃️ Files</b></summary>
 
 ```
@@ -229,11 +244,9 @@ public/js/photo.js     blur, darkness, repeat-photo and GPS checks
 public/js/qr.js        QR maker
 public/js/console.js   both command centres
 public/js/app.js       landing, sign-in, routing
-public/js/film.js      film mode: scenes on a 2D canvas
-public/js/brush.js     wheat that bends under the pointer in film mode
-public/js/world.js     live 3D farm (three.js)
-public/js/post.js      ambient occlusion, mist, bloom, ACES tone mapping
-public/js/people.js    farmers, bullocks, cart, birds: who is where and how they move
+public/js/warli.js     the painted village: people, animals, weather, map, all on a 2D canvas
+public/js/after.js     money check, tracker, reminder, farmer questions, officer lists and totals
+public/js/icons.js     line icons
 public/js/state.js     Maharashtra outline and district towns
 public/js/daylight.js  light for every hour of the day
 public/js/sound.js     breeze, birds, bells, pump, rain, hail and clicks, made in code
@@ -241,11 +254,10 @@ public/js/i18n.js      Marathi, Hindi, English
 public/sw.js           offline use after the first visit
 api/alerts.js          Vercel function for SACHET alerts
 test/                  rule tests and the browser walk-through
-tools/                 how the wheat, textures and film were made
 ```
 
 </details>
 
 **Privacy:** photos and reports stay in the farmer's browser. The live pages send only a location or village name to their sources.
 
-**Credits:** three.js and EZ-Tree (MIT), body data from MakeHuman (CC0), state outline from @svg-maps/india (CC BY 4.0), grass texture from OpenGameArt (CC BY 3.0). Full list in [THIRD_PARTY.md](THIRD_PARTY.md).
+**Credits:** Baloo 2 and Mukta by Ek Type (SIL OFL 1.1), state outline from @svg-maps/india (CC BY 4.0). Full list in [THIRD_PARTY.md](THIRD_PARTY.md).
