@@ -5,6 +5,7 @@ export const SOURCES = {
   og: { t: 'PMFBY Revised Operational Guidelines', by: 'Ministry of Agriculture', u: 'https://pmfby.gov.in/pdf/Revised_Operational_Guidelines.pdf', k: 'official' },
   wild: { t: 'Committee report: wild animal attack and paddy inundation', by: 'PMFBY portal', u: 'https://pmfby.amnex.co.in/pmfby/pdf/committee_report_for_defining_modalities_of_croploss_by_wild_animal_attack.pdf', k: 'official' },
   mh: { t: 'Maharashtra crop insurance, order of 3 July 2026', by: 'The Wire, 21 Dec 2026', u: 'https://m.thewire.in/article/agriculture/maharashtras-crop-insurance-who-paid-who-gained-and-who-carries-the-drought', k: 'news' },
+  ls: { t: 'Lok Sabha reply 1451, 28 July 2026', by: 'Ministry of Agriculture', u: 'https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1451_UUgaV5.pdf', k: 'official' },
   rates: { t: 'Revised relief rates, 7 Dec 2026', by: 'Prahaar, also reported by Sakal and News18 Marathi', u: 'https://www.prahaar.in/2026/12/07/maharashtra-farmer-crop-damage-compensation-new-rates-2026/', k: 'news' },
   sdrf: { t: 'New relief rates, Maharashtra GR of 7 Dec 2026', by: 'HumAinOne (independent guide)', u: 'https://humainone.in/maharashtra/nuksan-bharpai-new-rates-2026/', k: 'guide' }
 };
@@ -60,11 +61,14 @@ export function lastAt(hhmm, now = Date.now()) { const [h, m] = hhmm.split(':').
 export function clock(event, now = Date.now()) { const ms = 72 * 36e5 - (now - event), left = Math.max(0, ms), h = Math.floor(left / 36e5), m = Math.floor(left % 36e5 / 6e4); return { left: left / 36e5, txt: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, state: ms <= 0 ? 'over' : left < 12 * 36e5 ? 'red' : left < 36 * 36e5 ? 'amber' : 'ok' }; }
 
 /* ---------- which door: insurance or relief ---------- */
-export function doors({ state = 'mh', cause = 'hail', pct = 0, acres = 0, crop = 'wheat', hours = 0, insured = true, water, harvested = null }) {
+export function doors({ state = 'mh', cause = 'hail', pct = 0, acres = 0, crop = 'wheat', hours = 0, insured = true, water, harvested = null, scheme = 'yes' }) {
   const ins = { id: 'insurance', src: ['og'] }, rel = { id: 'relief', src: ['sdrf'] };
   const local = LOCAL.includes(cause) || (cause === 'flood' && crop === 'paddy'), late = hours > 72;
-  if (!insured) Object.assign(ins, { s: 'closed', why: 'noPolicy' });
+  // scheme: does the national crop insurance run in this state? 'no' = the ministry says it does not, 'unsure' = the state is not in the ministry's list
+  if (scheme === 'no') Object.assign(ins, { s: 'closed', why: 'noScheme', src: ['ls'] });
+  else if (!insured) Object.assign(ins, { s: 'closed', why: 'noPolicy' });
   else if (state === 'mh') Object.assign(ins, { s: 'check', why: late ? 'mhLate' : 'mhYield', src: ['mh', 'og'] });
+  else if (scheme === 'unsure') Object.assign(ins, late ? { s: 'late', why: 'late' } : { s: 'check', why: 'stCheck', src: ['ls', 'og'] });
   else if (harvested != null) Object.assign(ins, harvested > 14 ? { s: 'closed', why: 'post14' } : late ? { s: 'late', why: 'late' } : { s: 'open', why: 'post' });
   else if (cause === 'animal') Object.assign(ins, late ? { s: 'late', why: 'late', src: ['wild'] } : { s: 'check', why: 'animal', src: ['wild'] });
   else if (local) Object.assign(ins, late ? { s: 'late', why: 'late' } : { s: 'open', why: 'local' });

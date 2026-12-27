@@ -5,7 +5,7 @@ import * as F from './field.js';
 import * as P from './photo.js';
 import * as N from './live.js';
 import { qrSvg } from './qr.js';
-import { STATES, districts, villages, stateMap, stateAt } from './state.js';
+import { STATES, districts, villages, stateMap, stateAt, scheme } from './state.js';
 import { t, getLang } from './i18n.js';
 import * as A from './after.js';
 import { tone } from './sound.js';
@@ -20,7 +20,7 @@ const save = () => { if (!store.set(key(), list)) toast('This browser is not sav
 const by = id => list.find(r => r.id === id), event = r => V(r, 'time') ? r.event || E.lastAt(V(r, 'time'), r.created) : null;
 const status = r => r.visited ? 'v_visited' : r.docket ? 'done' : r.sealed ? 'ready' : 'draft', leftH = r => { const e = event(r); return e ? E.clock(e).left : 72; };
 // state not known yet: both answers say 'ask first', with no amount
-const door = r => E.doors({ state: needState(r) ? 'other' : r.state, cause: needState(r) ? 'rain' : V(r, 'cause') || 'hail', crop: V(r, 'crop') || 'wheat', pct: r.inspect ? r.inspect.pct : pct(r), acres: +V(r, 'area') || 0, hours: event(r) ? (Date.now() - event(r)) / H : 0, insured: r.insured });
+const door = r => E.doors({ scheme: scheme(r.sc), state: needState(r) ? 'other' : r.state, cause: needState(r) ? 'rain' : V(r, 'cause') || 'hail', crop: V(r, 'crop') || 'wheat', pct: r.inspect ? r.inspect.pct : pct(r), acres: +V(r, 'area') || 0, hours: event(r) ? (Date.now() - event(r)) / H : 0, insured: r.insured });
 // the rules follow the state of the chosen village. sc = state code; unknown until a village or a state is chosen
 const inState = sc => sc ? { sc, state: sc === 'maharashtra' ? 'mh' : 'other' } : { state: 'mh' }, needState = r => !r.sc && !r.demo && r.state === 'mh';
 const blank = () => ({ id: 'r' + Date.now().toString(36), farmer: user.name, village: place?.name || '', gps: place?.gps || null, ...inState(place?.sc), insured: true, created: Date.now(), text: '', facts: {}, cells: Array(100).fill(0), photos: [null, null, null, null], chain: [], mine: true, pos: [0, 0] });
