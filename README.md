@@ -62,7 +62,7 @@ The whole site is one painted village wall in the manner of **Warli painting**, 
 
 - **Two colours at a time.** Neel (indigo) lines and rice white on one flat wall colour. Haldi yellow is the main one. Red marks turbans, buns and warnings.
 - **The landing page is one long wall.** Scroll moves along it from 16:30 to 09:30: reaping, covering the crop, the hail, counting, the pond, and the tarpa dance when the report is ready.
-- **It moves.** People reap, carry, sweep and walk to the pond. The wheat leans away from your pointer. On the sign-in page the dance gains a dancer for every key you press.
+- **It moves.** People reap, carry, sweep and walk to the pond. The wheat leans away from your pointer. On the sign-in page more dancers join the tarpa dance as you type.
 - **Bujji the scarecrow is the helper bot.** He says so beside his picture and has his own place in the bottom bar. The painting measures the words on every screen and stays clear of them.
 - **The app is laid out like a phone app.** Big icon tabs at the bottom, the painting on top, one page below. Map pages show the painted village beside the list.
 - **Type:** Baloo 2 for headings and Mukta for reading, both made for Devanagari and Latin, served from this site.
