@@ -10,7 +10,7 @@
 
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
 ![Rule tests](https://img.shields.io/badge/rule%20tests-37-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-225-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-228-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -89,7 +89,7 @@ The artists of this tradition are the Warli people. We are students who drew the
 | ❓ **Questions farmers ask** | 21 short answers, read aloud on request, each marked with its source or as our advice. Bujji uses the same answers. |
 | 👴 **Guided on the phone** | The front page asks one thing: farmer or village officer? Bujji then asks one question at a time, reads it aloud and a small hand shows where to press. The farmer marks 25 big squares and ends with one clear answer. The officer picks a farm, sees the farmer's count, makes his own count, ticks nine checks and sees if both agree. Both finish back on the front page. No sign-in on the phone in this round. |
 | ✅ **Plan of action** | After the report, a big blue button opens the full report and the guided tour starts by itself. The farmer gets seven steps (photos, send, talathi or 14447, money check, papers, weather, follow up). The officer gets five (visits, recounts, visit day, papers camp, summary). When a step is finished it gets a green tick and the next feature opens by itself. |
-| 📨 **Submit only when complete** | The farmer can send his report to the officer only after five facts, the field count, four photos and the seal. The officer can send his part to the farmer only after nine checks and his own count. Until then the app shows what is left. |
+| 📨 **Submit only when complete** | The farmer can send his report to the officer only after crop, cause, time, area, the field count, four photos and the seal. The survey number can be added later, because 72 hours are short. The officer can send his part to the farmer only after nine checks and his own count. Until then the app shows what is left. |
 | 🗑️ **Delete and fresh start** | Both sides can delete a report; the app asks first. Without an account every new visit starts empty, and older reports open from a small link in Reports. |
 | 🤝 **For a neighbour** | One phone can make reports for others, with their name and permission in the sealed record. |
 | 🐄 **Other losses** | Animals, a collapsed house, or a crop that was already cut go into the same report. |
@@ -243,7 +243,7 @@ The official alerts and sending to an officer need the Vercel functions, so they
 
 **Turn on sending between phones (free):** in Vercel, open the project, then Storage, choose Upstash for Redis, create a database and connect it to this project. Vercel adds the keys by itself. Then redeploy.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 225 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 228 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
