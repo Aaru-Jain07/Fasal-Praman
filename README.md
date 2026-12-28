@@ -10,7 +10,7 @@
 
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
 ![Rule tests](https://img.shields.io/badge/rule%20tests-37-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-189-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-196-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -87,7 +87,7 @@ The artists of this tradition are the Warli people. We are students who drew the
 | 💰 **Will the money reach me?** | Five questions (Farmer ID, e-KYC, bank link, crop entry, name on the 7/12) show what could stop the payment and what to fix first. |
 | 📬 **After the report** | Tracks told, panchnama, list and money. If a step is stuck, it writes a reminder with the dates. If the panchnama shows less damage than the farmer counted, it writes a letter asking to count again, and the officer sees the request under Pending. It also notices when the payment is lower than the estimate. |
 | ❓ **Questions farmers ask** | 21 short answers, read aloud on request, each marked with its source or as our advice. Bujji uses the same answers. |
-| 👴 **Easy way** | **Report crop loss** opens one question at a time, with big pictures, and the phone reads each one aloud. No sign-in. The field is 25 big squares. It ends with one clear answer: where to go, about how much, and what to say. |
+| 👴 **Guided on the phone** | The front page asks one thing: farmer or village officer? Bujji then asks one question at a time, reads it aloud and a small hand shows where to press. The farmer marks 25 big squares and ends with one clear answer. The officer picks a farm, sees the farmer's count, makes his own count, ticks nine checks and sees if both agree. Both finish back on the front page. No sign-in on the phone in this round. |
 | 🤝 **For a neighbour** | One phone can make reports for others, with their name and permission in the sealed record. |
 | 🐄 **Other losses** | Animals, a collapsed house, or a crop that was already cut go into the same report. |
 | 🗂️ **Papers** | What to keep ready, with links to the official sites. |
@@ -132,7 +132,7 @@ flowchart LR
   C --> SY[sync.js<br>locks the report with a code] --> AS[api/sync.js] --> UP[(Upstash Redis<br>locked text only)]
 ```
 
-<img src="docs/easy.jpg" width="100%" alt="Three screens of the easy way in Marathi: what happened, where the crop has fallen, and where to go">
+<img src="docs/easy.jpg" width="100%" alt="Phone screens: choose farmer or village officer, Bujji asks what damaged the crop, the officer counts the field, and the result">
 
 ### From damage to report
 
@@ -238,7 +238,7 @@ The official alerts and sending to an officer need the Vercel functions, so they
 
 **Turn on sending between phones (free):** in Vercel, open the project, then Storage, choose Upstash for Redis, create a database and connect it to this project. Vercel adds the keys by itself. Then redeploy.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 189 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 196 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
@@ -303,7 +303,7 @@ public/js/warli.js     the painted village: people, animals, weather, map, all o
 public/js/after.js     money check, tracker, reminder, farmer questions, officer lists and totals
 public/js/icons.js     line icons
 public/js/state.js     state map, and loading of districts and villages
-public/js/easy.js      the easy way: one question on each screen
+public/js/easy.js      the guided phone way for farmers and village officers
 public/js/sync.js      locks a report and sends it between two phones
 public/geo/            borders and village lists, one small file per district
 public/js/daylight.js  light for every hour of the day

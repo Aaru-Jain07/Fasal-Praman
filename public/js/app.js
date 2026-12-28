@@ -123,7 +123,9 @@ $('#cheatf').oninput = e => { chain[e.target.dataset.i].data[e.target.dataset.k]
 $('#cheatc').onclick = async () => { const v = await E.verify(chain); links(v.at); $('#cheatv').textContent = v.ok ? t('seal_ok') : `${t('seal_bad')} ${v.at + 1}`; $('#cheatv').className = 'verdict' + (v.ok ? '' : ' bad'); tone(v.ok ? 660 : 150, .08, .3); }; $('#cheatr').onclick = () => { chain = structuredClone(orig); $('#cheatv').textContent = ''; cheatDraw(); };
 $('#benchb').onclick = () => { const b = E.runBench(); $('#benchn').innerHTML = `<b>${b.ok}/${b.rows.length}</b>, ${b.right}/${b.facts} ✓, ${b.extra} ✗`; $('#bench').innerHTML = b.rows.map((r, i) => `<p class="${r.ok ? '' : 'no'}" style="animation-delay:${i * 35}ms">${esc(r.s)}</p>`).join(''); };
 const FIVE = [['s1_t', 'to1b'], ['s2_t', 's2_b'], ['s3_t', 'p2b'], ['door_t', 'door_b'], ['st5', 'b5']];
-function drawLanding() { $('#fiveb').innerHTML = FIVE.map(([a, b], i) => `<li>${icon(i + 1)}<b>${t(a)}</b><p>${t(b)}</p></li>`).join(''); sqText(); say(); doorForm(); if (chain.length) cheatDraw(); $('#fg').innerHTML = [['farmer', [...FE.slice(0, 5), ...FE.slice(26), ...FE.slice(5, 14), FE[25]]], ['officer', FE.slice(14, 25)]].map(([w, l]) => `<div><h3>${t(w)}</h3>${l.map(([a, b, h, ic]) => `<a href="${h}">${icon(ic)}<b>${t(a)}</b><p>${t(b === 'd_state' ? 'door_b' : b)}</p></a>`).join('')}</div>`).join(''); $('#faqs').innerHTML = [1, 2, 3, 4].map(i => `<details ${i === 1 ? 'open' : ''}><summary>${t('q' + i)}</summary><p>${t('a' + i)}</p></details>`).join(''); $('#fsrc').innerHTML = `${t('r_t')}: ` + Object.values(E.SOURCES).map(s => `<a href="${s.u}" target="_blank" rel="noopener">${s.t}</a>`).join(', ') + `. ${t('r_b')} ${E.CHECKED}.`; }
+// back on the painted village after a report or a visit
+function drawFin() { const f = store.get('fp_fin'), b = $('#fin'); b.hidden = !f; if (!f) return; const o = f.who === 'officer', fl = (k, v) => Object.entries(v).reduce((s, [a, x]) => s.replace(`{${a}}`, x), t(k)); b.innerHTML = `<b>${esc(fl(o ? 'fn_o' : 'fn_f', { n: f.n || t(o ? 'officer' : 'farmer') }))}</b><p>${esc(o ? fl('fn_ob', { c: f.c }) : t('fn_' + (f.k || 'rel')))}</p><div><a class="btn sm" href="${o ? '#village' : '#reports'}">${t(o ? 'fn_os' : 'fn_fs')}</a><button type="button" class="link" id="finx">${t('close')}</button></div>`; $('#finx').onclick = () => { store.del('fp_fin'); drawFin(); }; }
+function drawLanding() { drawFin(); $('#fiveb').innerHTML = FIVE.map(([a, b], i) => `<li>${icon(i + 1)}<b>${t(a)}</b><p>${t(b)}</p></li>`).join(''); sqText(); say(); doorForm(); if (chain.length) cheatDraw(); $('#fg').innerHTML = [['farmer', [...FE.slice(0, 5), ...FE.slice(26), ...FE.slice(5, 14), FE[25]]], ['officer', FE.slice(14, 25)]].map(([w, l]) => `<div><h3>${t(w)}</h3>${l.map(([a, b, h, ic]) => `<a href="${h}">${icon(ic)}<b>${t(a)}</b><p>${t(b === 'd_state' ? 'door_b' : b)}</p></a>`).join('')}</div>`).join(''); $('#faqs').innerHTML = [1, 2, 3, 4].map(i => `<details ${i === 1 ? 'open' : ''}><summary>${t('q' + i)}</summary><p>${t('a' + i)}</p></details>`).join(''); $('#fsrc').innerHTML = `${t('r_t')}: ` + Object.values(E.SOURCES).map(s => `<a href="${s.u}" target="_blank" rel="noopener">${s.t}</a>`).join(', ') + `. ${t('r_b')} ${E.CHECKED}.`; }
 
 /* ---------- sign in: a night yard. Your pointer is the torch, every key lights a diya ---------- */
 let SI = { mode: 'phone', make: false, role: 'farmer', code: null, exp: 0, tries: 0, phone: '', reset: null }, lit = 0;
@@ -161,18 +163,20 @@ $('#sheet').addEventListener('input', e => { lit = Math.min(14, lit + 1); W?.diy
 $('#sheet').addEventListener('keyup', e => { const c = e.target.closest('label')?.querySelector('[data-caps]'); if (c && e.getModifierState) c.hidden = !e.getModifierState('CapsLock'); });
 
 /* ---------- routing on the hash ---------- */
-const CV = ['todo', 'sum', 'today', 'money', 'help', 'sky', 'state', 'board', 'reports', 'space', 'papers', 'rules', 'village', 'queue', 'route', 'storm', 'ledger', 'report', 'new', 'easy'];
+const CV = ['todo', 'sum', 'today', 'money', 'help', 'sky', 'state', 'board', 'reports', 'space', 'papers', 'rules', 'village', 'queue', 'route', 'storm', 'ledger', 'report', 'new', 'easy', 'visit'];
 function route() {
   let h = location.hash.slice(1); if (h === 'bujji-open') { history.replaceState(null, '', '#features'); return bujji(true); }
   if (h === 'demo' || h === 'tour') { openConsole({ id: 'demo', name: 'Ramesh Patil', role: 'farmer', demo: true }, false, h === 'tour'); h = 'today'; history.replaceState(null, '', '#today'); }
   let nv = CV.includes(h) || h.startsWith('v-') || h.startsWith('s-') ? 'console' : h === 'signin' ? 'signin' : 'landing';
   const me = store.get('fp_me');
-  // the easy way needs no sign-in: a farmer without an account gets one kept on this phone
-  if (h === 'easy' && (!openConsole.user || openConsole.user.demo || openConsole.user.role !== 'farmer')) { const f = me?.role === 'farmer' ? me : { id: 'guest', name: '', role: 'farmer' }; if (!me) store.set('fp_me', f); openConsole(f, false, 'no'); }
-  if (nv === 'console' && !openConsole.user) me ? openConsole(me) : openConsole({ id: 'demo', name: 'Ramesh Patil', role: h.startsWith('s-') ? 'officer' : 'farmer', demo: true }, false, h.startsWith('s-') ? 'no' : undefined);
+  // no sign-in is needed: the first question (farmer or village officer) gives a place of their own on this phone
+  const need = h === 'easy' ? 'farmer' : h === 'visit' || h.startsWith('s-') ? 'officer' : '', now = openConsole.user;
+  if (need && (!now || now.role !== need || now.id === 'demo')) { const f = me?.role === need ? me : need === 'farmer' ? { id: 'guest', name: '', role: 'farmer' } : { id: 'guesto', name: '', role: 'officer', demo: true }; if (!me || /^guest/.test(me.id)) store.set('fp_me', f); openConsole(f, false, 'no'); }
+  if (nv === 'console' && !openConsole.user) me ? openConsole(me, false, me.id === 'guesto' ? 'no' : undefined) : openConsole({ id: 'demo', name: 'Ramesh Patil', role: 'farmer', demo: true });
   const ch = nv !== view || route.first; route.first = false; view = nv; B.dataset.view = nv; B.classList.toggle('cin', nv !== 'console'); if (nv !== 'landing' && reel) endReel(); dawn = null;
   if (nv === 'console') { if (ch && W) { W.resize(innerWidth, innerHeight); if (route.n) { cam.p = [120, 70, 150]; cam.l = [0, 0, -20]; } } route.n = 1; openConsole.show(h); scrollTo(0, 0); return; }
   route.n = 1; if (ch) { closeConsole(); if (W) { W.S.over = null; W.torch(0); W.diyas(0); W.setDamage(land.cells); W.resize(innerWidth, innerHeight); } }
+  if (nv === 'landing') drawFin();
   if (nv === 'signin') { lit = 0; if (ch) { cam.p = [...SIGN.p]; cam.l = [...SIGN.l]; cam.h = SIGN.h; } W?.diyas(0); sheet(); scrollTo(0, 0); } else { dirty = true; const el = h && document.getElementById(h); if (el && ch) el.scrollIntoView(); if (ch && !h) scrollTo(0, 0); if (ch) { readScroll(); cam.p = [...tgt.p]; cam.l = [...tgt.l]; cam.h = tgt.h; } }
 }
 route.first = true; addEventListener('hashchange', route);
