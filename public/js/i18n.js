@@ -92,6 +92,15 @@ const D = {
   pal: ['Search or jump to', 'खोजें या जाएँ', 'शोधा किंवा जा'], close: ['Close', 'बंद करें', 'बंद करा'], sound_on: ['Sound on', 'आवाज़ चालू', 'आवाज सुरू'], panel: ['Hide panel', 'पैनल छिपाएँ', 'पॅनेल लपवा'], panel_s: ['Show panel', 'पैनल दिखाएँ', 'पॅनेल दाखवा'], install: ['Works offline once opened. Add it to your home screen from the browser menu.', 'एक बार खुलने पर ऑफ़लाइन चलता है. ब्राउज़र मेनू से होम स्क्रीन पर जोड़ें.', 'एकदा उघडल्यावर ऑफलाइन चालते. ब्राउझर मेनूमधून होम स्क्रीनवर जोडा.'],
   bj_n: ['Hi, I am Bujji', 'नमस्ते, मैं बुज्जी', 'नमस्कार, मी बुज्जी'], bj_s: ['Helper bot. Ask me', 'मददगार बॉट. मुझसे पूछें', 'मदत करणारा बॉट. मला विचारा'],
   bj_hi: ['I am Bujji, the helper bot. Ask me how much time is left, where to ask for money, or why it is stuck.', 'मैं बुज्जी, आपका मददगार बॉट. पूछें कितना समय बचा है, पैसा कहाँ माँगें, या क्यों अटका है.', 'मी बुज्जी, मदत करणारा बॉट. किती वेळ उरला, पैसे कुठे मागायचे किंवा का अडकले ते विचारा.'], bj_ph: ['Ask Bujji', 'बुज्जी से पूछें', 'बुज्जीला विचारा'], bj_no: ['Sorry, I do not know that. Please call 14447.', 'माफ़ करें, यह मुझे नहीं पता. कृपया 14447 पर कॉल करें.', 'माफ करा, हे मला माहीत नाही. कृपया 14447 वर कॉल करा.'], bj1: ['How long do I have?', 'कितना समय है?', 'किती वेळ आहे?'], bj2: ['Insurance or relief?', 'बीमा या राहत?', 'विमा की मदत?'], bj3: ['What is missing?', 'क्या बाकी है?', 'काय बाकी आहे?'],
+  mic_or: ["Press and say it the way you would tell a neighbour. Or type below.", "दबाएँ और वैसे बोलें जैसे पड़ोसी को बताते हैं. या नीचे लिखें.", "दाबा आणि शेजाऱ्याला सांगता तसे बोला. किंवा खाली लिहा."],
+  ab_t: ["Not sure of the time? Choose the closest.", "समय पक्का याद नहीं? सबसे पास का चुनें.", "वेळ नक्की आठवत नाही? सर्वात जवळची निवडा."],
+  ab_20: ["About 8 at night", "रात 8 के आसपास", "रात्री 8 च्या सुमारास"],
+  ab_22: ["About 10 at night", "रात 10 के आसपास", "रात्री 10 च्या सुमारास"],
+  ab_00: ["About midnight", "आधी रात के आसपास", "मध्यरात्रीच्या सुमारास"],
+  ab_02: ["About 2 at night", "रात 2 के आसपास", "रात्री 2 च्या सुमारास"],
+  ab_04: ["About 4 in the morning", "सुबह 4 के आसपास", "पहाटे 4 च्या सुमारास"],
+  ab_16: ["About 4 in the afternoon", "शाम 4 के आसपास", "दुपारी 4 च्या सुमारास"],
+  sl_c: ["Seal code", "सील कोड", "सील कोड"],
   // farmer's phone <-> officer's desk
   sn_t: ["Send it to the officer's phone", "अधिकारी के फ़ोन पर भेजें", "अधिकाऱ्यांच्या फोनवर पाठवा"],
   sn_b: ["The officer gets your report, your count and the four photos. His own count comes back to you here. Your phone locks everything with a private code first, so our server can not read it.", "अधिकारी को आपकी रिपोर्ट, गिनती और चारों फ़ोटो मिलेंगे. उनकी गिनती यहीं वापस आएगी. फ़ोन पहले सब कुछ एक गुप्त कोड से बंद करता है, इसलिए हमारा सर्वर उसे पढ़ नहीं सकता.", "अधिकाऱ्यांना तुमचा अहवाल, मोजणी आणि चारही फोटो मिळतील. त्यांची मोजणी इथेच परत येईल. फोन आधी सर्व काही गुप्त कोडने बंद करतो, त्यामुळे आमचा सर्व्हर ते वाचू शकत नाही."],
@@ -117,7 +126,8 @@ const D = {
   rx_in: ["Sign in as a village officer to open this farmer's report.", "इस किसान की रिपोर्ट खोलने के लिए ग्राम अधिकारी के रूप में साइन इन करें.", "या शेतकऱ्याचा अहवाल उघडण्यासाठी ग्राम अधिकारी म्हणून साइन इन करा."],
   rx_from: ["From the farmer's phone. Last update", "किसान के फ़ोन से. आख़िरी अपडेट", "शेतकऱ्याच्या फोनवरून. शेवटचे अपडेट"],
 };
-const IX = { en: 0, hi: 1, mr: 2 }; let lang = 'en'; try { lang = localStorage.getItem('fp_lang') || 'en'; } catch (e) { } if (!(lang in IX)) lang = 'en';
+const IX = { en: 0, hi: 1, mr: 2 }; let lang = 'en'; try { lang = localStorage.getItem('fp_lang') || ''; } catch (e) { } // first visit: the phone's own language
+if (!lang) lang = (navigator.languages || [navigator.language || '']).map(x => x.slice(0, 2)).find(x => x in IX); if (!(lang in IX)) lang = 'en';
 export const t = k => { const v = D[k]; return v ? v[IX[lang]] || v[0] : k; };
 export const getLang = () => lang; const subs = [];
 export const onLang = f => subs.push(f);

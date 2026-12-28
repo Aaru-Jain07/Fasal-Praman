@@ -74,13 +74,15 @@ const scrO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecti
 /* ---------- opening film: four pictures that paint themselves ---------- */
 const seen = () => { try { return sessionStorage.getItem('fp_reel'); } catch (e) { return 1; } };
 function startReel() { W.reelPlay?.(); try { sessionStorage.setItem('fp_reel', 1); } catch (e) { } reel = { t: null, i: -1 }; B.classList.add('reel'); if (navigator.userActivation?.hasBeenActive && store.get('fp_snd') !== 0) setSound(true); }
-function word(w) { const e = $('#rw'); e.className = 'out'; setTimeout(() => { e.textContent = w; e.style.fontSize = ''; let s = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > innerWidth * .86 && s > 26) e.style.fontSize = (s *= .93) + 'px'; e.className = ''; void e.offsetWidth; e.className = 'in' + (reel?.i === 1 ? ' w' : ''); }, reel.i ? 190 : 0); }
+// the word always fits the screen, also after the Marathi and Hindi letters have loaded
+const fitWord = () => { const e = $('#rw'); e.style.fontSize = ''; let s = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > innerWidth * .88 && s > 20) e.style.fontSize = (s *= .93) + 'px'; }; document.fonts?.addEventListener?.('loadingdone', () => reel && fitWord());
+function word(w) { const e = $('#rw'); e.className = 'out'; setTimeout(() => { e.textContent = w; fitWord(); e.className = ''; void e.offsetWidth; e.className = 'in' + (reel?.i === 1 ? ' w' : ''); }, reel.i ? 190 : 0); }
 function reelFrame(T) {
   reel.t ??= T; let e = T - reel.t; for (let i = 0; i < SHOTS.length; i++) { const s = SHOTS[i]; if (e < s.d) { const k = e / s.d, m = i === 3 ? ease(k) : .5 * ease(k) + .5 * (1 - (1 - k) ** 2); for (let j = 0; j < 3; j++) { cam.p[j] = lerp(s.a[j], s.b[j], m); cam.l[j] = lerp(s.al[j], s.bl[j], m); } cam.h = s.h; if (reel.i !== i) { reel.i = i; word(s.w[getLang()]); if (s.cut) { W.strike(); thunder(.05, .9); } else if (i) whoosh(); } return; } e -= s.d; }
   if (reel.i !== 9) { reel.i = 9; $('#rw').className = 'out'; $('#endcard').classList.add('on'); bell(); } if (e > 3.2) endReel();
 }
 function endReel() { if (!reel) return; W.reelStop?.(); fu = 0; reel = null; B.classList.remove('reel'); $('#endcard').classList.remove('on'); cam.p = [...ST[0].p]; cam.l = [...ST[0].l]; cam.h = 16.5; dirty = true; setTimeout(() => $$('.scr').forEach(e => scrO.observe(e)), 200); }
-$('#skip').onclick = endReel; $('#rsnd').onclick = () => setSound(!AU.on); $$('#reelui [data-l]').forEach(b => { b.onclick = () => { setLang(b.dataset.l); if (reel && reel.i < 9 && reel.i >= 0) $('#rw').textContent = SHOTS[reel.i].w[b.dataset.l]; }; });
+$('#skip').onclick = endReel; $('#rsnd').onclick = () => setSound(!AU.on); $$('#reelui [data-l]').forEach(b => { b.onclick = () => { setLang(b.dataset.l); if (reel && reel.i < 9 && reel.i >= 0) { $('#rw').textContent = SHOTS[reel.i].w[b.dataset.l]; fitWord(); } }; });
 addEventListener('wheel', () => reel && endReel(), { passive: true }); addEventListener('touchmove', () => reel && endReel(), { passive: true }); addEventListener('keydown', e => { if (reel && ['Escape', ' ', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key) && !e.target.closest('button')) endReel(); });
 AU.cb.push(on => { const r = $('#rsnd'); r.dataset.t = on ? 'sndon' : 'tapsound'; r.textContent = t(r.dataset.t); r.classList.toggle('on', on); r.setAttribute('aria-pressed', on); $$('.snd').forEach(b => b.setAttribute('aria-pressed', on)); }); $$('.snd').forEach(b => { b.onclick = () => setSound(!AU.on); });
 
