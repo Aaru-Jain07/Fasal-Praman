@@ -9,8 +9,8 @@
 ### Hail damaged your crop at night? Tell the app what happened, mark the damage, take four photos, and your report is ready by morning.
 
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
-![Rule tests](https://img.shields.io/badge/rule%20tests-32-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-160-b8410e?style=for-the-badge)
+![Rule tests](https://img.shields.io/badge/rule%20tests-37-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-172-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -31,7 +31,7 @@
 | **What is different** | It checks what could stop the money, like e-KYC, Farmer ID or the name on the 7/12 · It tells the farmer whether to ask for insurance or relief in his own state, and shows the rule · It keeps track until the money comes and writes reminder letters · The officer can call everyone with missing papers to one camp |
 | **Real connections** | Open-Meteo weather · live hail risk for all 785 districts · NASA satellite pictures · NDMA official alerts · OpenStreetMap · Google Maps routes · WhatsApp |
 | **Runs on** | Any laptop or phone. The pictures are drawn as lines on a plain 2D canvas, so no graphics card is needed. The site itself is under 1 MB. A village list loads only when its district is chosen (180 KB at most). |
-| **Honest limits** | It prepares a claim and does not file one. Accounts stay in one browser for now. [Full list ↓](#-what-is-real-and-what-is-not-yet) |
+| **Honest limits** | It prepares a claim and does not file one. Officers do not have an official sign-in yet. [Full list ↓](#-what-is-real-and-what-is-not-yet) |
 
 ## ▶ Judge's 5-minute tour
 
@@ -100,6 +100,7 @@ The artists of this tradition are the Warli people. We are students who drew the
 | 📅 **Visit date** | Pick a date on the Route page. The farmer sees it in the app, and there is a message to send on WhatsApp. |
 | ☑️ **Panchnama checklist** | Nine things to check in the field, saved with the visit. |
 | 💬 **Update the farmer** | Mark panchnama done, name on list or money received, and leave a note. The farmer sees it. |
+| 📲 **Report by code** | The farmer sends a sealed report and gives the officer a 12-letter code or link. The report, the count and four photos open on the officer's own phone, and his count and note go back to the farmer. |
 | 📊 **Summary** | Farms, damaged acres and relief estimate for each crop, ready to send to the tahsil office. |
 | 🗂️ **Board** | Every report by stage: draft, ready, reported, visited. |
 | 🧭 **Route** | The shortest round between waiting farms. Opens in Google Maps. |
@@ -127,6 +128,7 @@ flowchart LR
   C --> GI[NASA GIBS]
   C --> OS[OpenStreetMap]
   C --> AL[api/alerts.js] --> SA[NDMA SACHET]
+  C --> SY[sync.js<br>locks the report with a code] --> AS[api/sync.js] --> UP[(Upstash Redis<br>locked text only)]
 ```
 
 ### From damage to report
@@ -145,6 +147,30 @@ sequenceDiagram
   O->>P: check the seal, visit, count again
   P->>O: do the two counts agree?
 ```
+
+### From the farmer's phone to the officer's
+
+```mermaid
+sequenceDiagram
+  participant F as Farmer's phone
+  participant S as Server
+  participant O as Officer's phone
+  F->>F: make a code, lock the report with it (AES-256)
+  F->>S: locked report and photos
+  F-->>O: the code, by hand or WhatsApp
+  O->>S: ask for that report
+  S->>O: locked report
+  O->>O: unlock, check the seal and every photo
+  O->>S: his count and note, locked
+  S->>F: count and note come back
+```
+
+- The server never gets the code, so it cannot read a report.
+- Each phone writes only its own part. Nobody else can change that part, and an older copy cannot replace a newer one.
+- A report that was changed after sealing is refused.
+- Without signal, changes wait on the phone and go later. Reports leave the server after 60 days, or when the farmer removes them.
+
+<img src="docs/sync.jpg" width="100%" alt="The farmer's code, and the officer's box for typing it">
 
 ### The life of a report
 
@@ -191,6 +217,7 @@ No AI decides anything here. `public/js/engine.js` is plain rules, and the same 
 | [Open-Meteo](https://open-meteo.com), all districts of a state in one call | State map | Says it could not be reached |
 | [NASA GIBS](https://earthdata.nasa.gov/gibs) | 30 m satellite pictures, 375 m daily view as backup | Says no clear picture was found |
 | [NDMA SACHET](https://sachet.ndma.gov.in) | Official warnings, through `api/alerts.js` | Links to the official site. Never reports "no warnings" when the feed fails |
+| [Upstash Redis](https://upstash.com) | Carries locked reports between two phones, through `api/sync.js` | The report waits on the phone. With no database connected, the option is hidden |
 | [OpenStreetMap](https://www.openstreetmap.org) | The real map | Farm positions still show |
 
 ## 🚀 Run it
@@ -199,14 +226,16 @@ No AI decides anything here. `public/js/engine.js` is plain rules, and the same 
 git clone https://github.com/Aaru-Jain07/Fasal-Praman.git
 cd Fasal-Praman
 python dev_server.py     # http://localhost:8000, nothing to install
-npm test                 # 32 tests, Node 22
+npm test                 # 37 tests, Node 22
 ```
 
-The official alerts need the Vercel function, so they only appear on the deployed site.
+The official alerts and sending to an officer need the Vercel functions, so they only appear on the deployed site.
 
-**Deploy:** import the repo in Vercel and press Deploy. `vercel.json` has every setting, and there are no keys to add.
+**Deploy:** import the repo in Vercel and press Deploy. `vercel.json` has every setting.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 160 checks. It needs Playwright and Chrome.
+**Turn on sending between phones (free):** in Vercel, open the project, then Storage, choose Upstash for Redis, create a database and connect it to this project. Vercel adds the keys by itself. Then redeploy.
+
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 172 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
@@ -217,7 +246,8 @@ The official alerts need the Vercel function, so they only appear on the deploye
 | Insurance or relief answer for every state, with the source. It uses the state of the chosen village, or asks for it | Detailed state rules outside Maharashtra. There we show the general insurance rule and the national relief rate, which a state may change |
 | Village lists for 34 of the 36 states and territories | Lists for Andaman & Nicobar and Lakshadweep. Search by name works there |
 | Live weather, satellite, official alerts and map | Official IMD station data |
-| Sign-in by phone code or email, kept in one browser. The code is shown on screen | Real SMS, a server, and sync between a farmer's phone and the officer's desk |
+| A sealed report goes from the farmer's phone to the officer's, and the count comes back | An official sign-in for officers. Today anyone with the code can open that report and answer as the officer |
+| Sign-in by phone code or email, kept in one browser. The code is shown on screen | Real SMS and accounts that follow you to a new phone |
 | Officer desk with eight sample farms | A pilot with real farmers and officers |
 
 - The seal shows a record was not changed **after** sealing. It does not prove where a photo was taken.
@@ -269,12 +299,14 @@ public/js/warli.js     the painted village: people, animals, weather, map, all o
 public/js/after.js     money check, tracker, reminder, farmer questions, officer lists and totals
 public/js/icons.js     line icons
 public/js/state.js     state map, and loading of districts and villages
+public/js/sync.js      locks a report and sends it between two phones
 public/geo/            borders and village lists, one small file per district
 public/js/daylight.js  light for every hour of the day
 public/js/sound.js     breeze, birds, bells, pump, rain, hail and clicks, made in code
 public/js/i18n.js      Marathi, Hindi, English
 public/sw.js           offline use after the first visit
 api/alerts.js          Vercel function for SACHET alerts
+api/sync.js            Vercel function that carries locked reports
 test/                  rule tests and the browser walk-through
 ```
 
