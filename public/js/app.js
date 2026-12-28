@@ -4,7 +4,7 @@ import { createWarli, spot } from './warli.js';
 import { icon } from './icons.js';
 import { t, apply, setLang, getLang, onLang } from './i18n.js';
 import { AU, setSound, ambience, thunder, bell, whoosh, tone, click, setNear } from './sound.js';
-import { STORY, openConsole, closeConsole, initConsole, bujji } from './console.js';
+import { STORY, openConsole, closeConsole, initConsole, bujji, sid, newVisit } from './console.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], B = document.body;
 const RM = matchMedia('(prefers-reduced-motion:reduce)').matches, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k;
 const ss = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, ease = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
@@ -124,7 +124,7 @@ $('#cheatc').onclick = async () => { const v = await E.verify(chain); links(v.at
 $('#benchb').onclick = () => { const b = E.runBench(); $('#benchn').innerHTML = `<b>${b.ok}/${b.rows.length}</b>, ${b.right}/${b.facts} ✓, ${b.extra} ✗`; $('#bench').innerHTML = b.rows.map((r, i) => `<p class="${r.ok ? '' : 'no'}" style="animation-delay:${i * 35}ms">${esc(r.s)}</p>`).join(''); };
 const FIVE = [['s1_t', 'to1b'], ['s2_t', 's2_b'], ['s3_t', 'p2b'], ['door_t', 'door_b'], ['st5', 'b5']];
 // back on the painted village after a report or a visit
-function drawFin() { const f = store.get('fp_fin'), b = $('#fin'); b.hidden = !f; if (!f) return; const o = f.who === 'officer', fl = (k, v) => Object.entries(v).reduce((s, [a, x]) => s.replace(`{${a}}`, x), t(k)); b.innerHTML = `<b>${esc(fl(o ? 'fn_o' : 'fn_f', { n: f.n || t(o ? 'officer' : 'farmer') }))}</b><p>${esc(o ? fl('fn_ob', { c: f.c }) : t('fn_' + (f.k || 'rel')))}</p><div><a class="btn sm" href="${o ? '#village' : '#reports'}">${t(o ? 'fn_os' : 'fn_fs')}</a><button type="button" class="link" id="finx">${t('close')}</button></div>`; $('#finx').onclick = () => { store.del('fp_fin'); drawFin(); }; }
+function drawFin() { const f = store.get('fp_fin'), b = $('#fin'); b.hidden = !f; if (!f) return; const o = f.who === 'officer', fl = (k, v) => Object.entries(v).reduce((s, [a, x]) => s.replace(`{${a}}`, x), t(k)); b.innerHTML = `<b>${esc(fl(f.part ? 'fn_part' : o ? 'fn_o' : 'fn_f', { n: f.n || t(o ? 'officer' : 'farmer') }))}</b><p>${esc(f.part ? t(o ? 'fn_partbo' : 'fn_partb') : o ? fl('fn_ob', { c: f.c }) : t('fn_' + (f.k || 'rel')))}</p><div><a class="btn sm" href="${f.part ? o ? '#visit' : '#easy' : o ? '#village' : '#reports'}">${t(f.part ? 'fn_parts' : o ? 'fn_os' : 'fn_fs')}</a><button type="button" class="link" id="finx">${t('close')}</button></div>`; $('#finx').onclick = () => { store.del('fp_fin'); drawFin(); }; }
 function drawLanding() { drawFin(); $('#fiveb').innerHTML = FIVE.map(([a, b], i) => `<li>${icon(i + 1)}<b>${t(a)}</b><p>${t(b)}</p></li>`).join(''); sqText(); say(); doorForm(); if (chain.length) cheatDraw(); $('#fg').innerHTML = [['farmer', [...FE.slice(0, 5), ...FE.slice(26), ...FE.slice(5, 14), FE[25]]], ['officer', FE.slice(14, 25)]].map(([w, l]) => `<div><h3>${t(w)}</h3>${l.map(([a, b, h, ic]) => `<a href="${h}">${icon(ic)}<b>${t(a)}</b><p>${t(b === 'd_state' ? 'door_b' : b)}</p></a>`).join('')}</div>`).join(''); $('#faqs').innerHTML = [1, 2, 3, 4].map(i => `<details ${i === 1 ? 'open' : ''}><summary>${t('q' + i)}</summary><p>${t('a' + i)}</p></details>`).join(''); $('#fsrc').innerHTML = `${t('r_t')}: ` + Object.values(E.SOURCES).map(s => `<a href="${s.u}" target="_blank" rel="noopener">${s.t}</a>`).join(', ') + `. ${t('r_b')} ${E.CHECKED}.`; }
 
 /* ---------- sign in: a night yard. Your pointer is the torch, every key lights a diya ---------- */
@@ -154,7 +154,8 @@ async function submitSI(e) {
   if (S.make) { if (!v('si-name')) return fail('e_name'); if (pw.length < 8) return fail('e_pass'); if (us[em]) return fail('e_dup'); const salt = newCode() + em, u = { id: em, name: v('si-name'), role: S.role, salt, h: await hash(pw, salt) }; us[em] = u; store.set('fp_users', us); return enter({ id: u.id, name: u.name, role: u.role }, true); }
   const u = us[em]; if (!u || !u.h || await hash(pw, u.salt) !== u.h) return fail('e_no'); enter({ id: u.id, name: u.name, role: u.role });
 }
-function enter(u, fresh) { const usr = { id: u.id, name: u.name, role: u.role }; store.set('fp_me', usr); const gr = usr.role === 'farmer' && store.get('fp_reports_guest'); if (gr?.length && usr.id !== 'guest') { store.set('fp_reports_' + usr.id, [...gr, ...(store.get('fp_reports_' + usr.id) || [])]); store.del('fp_reports_guest'); } 
+function enter(u, fresh) { const usr = { id: u.id, name: u.name, role: u.role }; store.set('fp_me', usr); if (fresh) { store.del('fp_papers'); store.del('fp_place'); } // only what was made in this visit moves into the account; older reports wait for round 2
+  const G = store.get('fp_reports_guest') || [], gr = usr.role === 'farmer' ? G.filter(r => r.sid === sid()) : []; if (gr.length) { store.set('fp_reports_' + usr.id, [...gr, ...(store.get('fp_reports_' + usr.id) || [])]); store.set('fp_reports_guest', G.filter(r => r.sid !== sid())); } 
   // reports made without an account move in
  
   const go = () => { $('#sheet').classList.remove('gone'); openConsole(usr, fresh); const l = store.get('fp_link'); store.del('fp_link'); location.hash = l && usr.role === 'officer' ? '#s-' + l : '#today'; }; bell(); if (W && !RM && view === 'signin') { W.diyas(14); setTimeout(go, 1100); } else go(); }
@@ -185,7 +186,7 @@ $$('select.lang').forEach(s => { s.onchange = () => setLang(s.value); }); onLang
 /* ---------- boot ---------- */
 const bar = p => { $('#bn').textContent = Math.round(p * 100) + '%'; $('#bb').style.width = p * 100 + '%'; };
 async function boot() {
-  initConsole({ land }); document.documentElement.lang = getLang(); apply(); $$('select.lang').forEach(s => { s.value = getLang(); }); drawLanding(); cheatInit(); route(); requestAnimationFrame(loop);
+  newVisit(); initConsole({ land }); document.documentElement.lang = getLang(); apply(); $$('select.lang').forEach(s => { s.value = getLang(); }); drawLanding(); cheatInit(); route(); requestAnimationFrame(loop);
   const done = () => { if (!B.classList.contains('booting')) return; B.classList.remove('booting'); if (W && view === 'landing' && !RM && !seen() && !location.hash) startReel(); else $$('.scr').forEach(e => scrO.observe(e)); };
   B.classList.add('filmed'); W = await createWarli($('#fl'), { onProgress: bar }); W.setDamage(land.cells); W.resize(innerWidth, innerHeight); textRoom(); if (view === 'console') openConsole.show(); done(); spots();
 }
