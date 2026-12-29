@@ -20,15 +20,21 @@ export async function pull(code, have) { const { id, key } = await open(code), j
 export const remove = async (code, tk) => { const { id } = await open(code); return call('', { id, token: tk, slot: 'f', del: true }); };
 
 /* ---------- what each side sends, and how the two parts are joined ---------- */
-const FK = ['farmer', 'village', 'gps', 'sc', 'state', 'insured', 'created', 'event', 'text', 'facts', 'cells', 'chain', 'wx', 'docket', 'money', 'more', 'helper', 'nb', 'okd', 'demo', 'panp', 'recount'], OK_ = ['inspect', 'visited', 'note', 'visitOn', 'chk', 'och'];
+const FK = ['farmer', 'village', 'gps', 'sc', 'state', 'insured', 'created', 'event', 'text', 'facts', 'cells', 'chain', 'wx', 'docket', 'money', 'more', 'helper', 'nb', 'okd', 'demo', 'panp', 'recount', 'ua', 'own'], OK_ = ['inspect', 'visited', 'note', 'visitOn', 'chk', 'och', 'again'];
+// the pictures themselves travel in their own slot; here only what is known about them
+const bare = p => { if (!p) return null; const { src, org, ...m } = p; return m; };
 const pick = (r, K) => Object.fromEntries(K.filter(k => r[k] !== undefined && r[k] !== null).map(k => [k, r[k]]));
 // steps this side marked itself, without the ones that came from the other phone
 const ownTrack = r => Object.fromEntries(Object.entries(r.track || {}).filter(([k, v]) => r.peer?.[k] !== v));
-export const part = (r, side) => side === 'f' ? { ...pick(r, FK), track: ownTrack(r), photos: r.photos.map(p => { if (!p) return null; const { src, org, ...m } = p; return m; }) } : { ...pick(r, OK_), track: ownTrack(r), opened: r.room.opened };
+export const part = (r, side) => side === 'f' ? { ...pick(r, FK), ...(r.id ? { rid: r.id } : {}), ...(r.extra ? { extra: Object.fromEntries(Object.entries(r.extra).map(([k, p]) => [k, bare(p)])) } : {}), ...(r.before ? { before: bare(r.before) } : {}), track: ownTrack(r), photos: r.photos.map(bare) } : { ...pick(r, OK_), track: ownTrack(r), opened: r.room.opened };
 export function join(r, side, o) { // side = whose part arrived
   if (side === 'o' && o.inspect && o.inspect.at !== r.inspect?.at) { delete r.panp; delete r.recount; } // a new count by the officer answers the old question
   const own = ownTrack(r), K = side === 'f' ? FK : OK_; for (const k of K) if (k !== 'chain') { if (o[k] === undefined) delete r[k]; else r[k] = o[k]; }
+  if (side === 'f') { const X = r.extra || {}, B = r.before; r.rid = o.rid; r.extra = o.extra && Object.fromEntries(Object.entries(o.extra).map(([k, p]) => [k, X[k]?.sha === p.sha ? { ...p, src: X[k].src } : p])); r.before = o.before && (B?.sha === o.before.sha ? { ...o.before, src: B.src } : o.before); if (!r.extra) delete r.extra; if (!r.before) delete r.before; }
   r.peer = o.track || {}; r.track = { ...r.peer, ...own }; for (const k in r.peer) if (own[k]) r.track[k] = Math.min(own[k], r.peer[k]); if (side === 'o') r.room.seen = o.opened || r.room.seen; return r;
 }
+// slot p: 0 to 3 the sealed photos, 4 to 7 photos taken again, 8 the healthy crop. pics gives the list, and place puts arrived pictures back
+export const pics = r => { const a = r.photos.map(p => p?.org || p?.src || null); if (r.extra || r.before) { for (let i = 0; i < 4; i++) a[4 + i] = r.extra?.[i]?.src || null; a[8] = r.before?.src || null; } return a; };
+export const picsKey = r => [0, 1, 2, 3].map(i => r.extra?.[i]?.sha || '').join() + '|' + (r.before?.sha || '');
 // a sealed record may grow, but the steps already there must stay the same
 export const grows = (a, b) => b.length >= a.length && a.every((c, i) => c.hash === b[i].hash);

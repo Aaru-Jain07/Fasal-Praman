@@ -164,14 +164,14 @@ $('#sheet').addEventListener('input', e => { lit = Math.min(14, lit + 1); W?.diy
 $('#sheet').addEventListener('keyup', e => { const c = e.target.closest('label')?.querySelector('[data-caps]'); if (c && e.getModifierState) c.hidden = !e.getModifierState('CapsLock'); });
 
 /* ---------- routing on the hash ---------- */
-const CV = ['todo', 'sum', 'today', 'money', 'help', 'sky', 'state', 'board', 'reports', 'space', 'papers', 'rules', 'village', 'queue', 'route', 'storm', 'ledger', 'report', 'new', 'easy', 'visit'];
+const CV = ['todo', 'sum', 'today', 'money', 'help', 'sky', 'state', 'board', 'reports', 'space', 'papers', 'rules', 'village', 'queue', 'route', 'storm', 'ledger', 'report', 'new', 'easy', 'visit', 'before', 'again'];
 function route() {
   let h = location.hash.slice(1); if (h === 'bujji-open') { history.replaceState(null, '', '#features'); return bujji(true); }
   if (h === 'demo' || h === 'tour') { openConsole({ id: 'demo', name: 'Ramesh Patil', role: 'farmer', demo: true }, false, h === 'tour'); h = 'today'; history.replaceState(null, '', '#today'); }
-  let nv = CV.includes(h) || h.startsWith('v-') || h.startsWith('s-') ? 'console' : h === 'signin' ? 'signin' : 'landing';
+  let nv = CV.includes(h) || h.startsWith('v-') || h.startsWith('s-') || h.startsWith('a-') ? 'console' : h === 'signin' ? 'signin' : 'landing';
   const me = store.get('fp_me');
   // no sign-in is needed: the first question (farmer or village officer) gives a place of their own on this phone
-  const need = h === 'easy' ? 'farmer' : h === 'visit' || h.startsWith('s-') ? 'officer' : '', now = openConsole.user;
+  const need = ['easy', 'before', 'again'].includes(h) || h.startsWith('a-') ? 'farmer' : h === 'visit' || h.startsWith('s-') ? 'officer' : '', now = openConsole.user;
   if (need && (!now || now.role !== need || now.id === 'demo')) { const f = me?.role === need ? me : need === 'farmer' ? { id: 'guest', name: '', role: 'farmer' } : { id: 'guesto', name: '', role: 'officer', demo: true }; if (!me || /^guest/.test(me.id)) store.set('fp_me', f); openConsole(f, false, 'no'); }
   if (nv === 'console' && !openConsole.user) me ? openConsole(me, false, me.id === 'guesto' ? 'no' : undefined) : openConsole({ id: 'demo', name: 'Ramesh Patil', role: 'farmer', demo: true });
   const ch = nv !== view || route.first; route.first = false; view = nv; B.dataset.view = nv; B.classList.toggle('cin', nv !== 'console'); if (nv !== 'landing' && reel) endReel(); dawn = null;

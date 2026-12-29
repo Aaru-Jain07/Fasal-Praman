@@ -16,6 +16,9 @@ export const SOURCES = {
   rates: { t: 'Revised relief rates, 7 Dec 2026', by: 'Prahaar, also reported by Sakal and News18 Marathi', u: 'https://www.prahaar.in/2026/12/07/maharashtra-farmer-crop-damage-compensation-new-rates-2026/', k: 'news' },
   sdrf: { t: 'New relief rates, Maharashtra GR of 7 Dec 2026', by: 'HumAinOne (independent guide)', u: 'https://humainone.in/maharashtra/nuksan-bharpai-new-rates-2026/', k: 'guide' }
 };
+// usual size of a bigha and a kattha in acres, by state. They differ even inside a state, so the app shows the acres and asks the farmer to check
+const SQ = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v / 43560 * 1e6) / 1e6]));
+export const LAND = { bigha: SQ({ uttarpradesh: 27225, bihar: 27225, jharkhand: 27225, rajasthan: 27225, gujarat: 17424, madhyaprades: 12000, westbengal: 14400, assam: 14400, haryana: 9070, punjab: 9070, himachalprad: 8712, uttarakhand: 6804 }), kattha: SQ({ bihar: 1361.25, jharkhand: 1361.25, westbengal: 720, assam: 2880 }) };
 export const RATES = { rainfed: 11000, irrigated: 22000, perennial: 30000 };   // rupees per hectare, loss above 33%
 export const CROPS = {
   wheat: { n: ['Wheat', 'गेहूँ', 'गहू'], w: 'irrigated', re: /गहू|गव्हाच|गव्हाचं|गेहूँ|गेहूं|गेंहू|wheat|gehu|gahu/i },
