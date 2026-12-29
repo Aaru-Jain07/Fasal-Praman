@@ -12,6 +12,7 @@ export const SOURCES = {
   tel: { t: 'Telangana not listed for this rabi season, checked 24 December 2026', by: 'BhumiAI', u: 'https://bhumiai.in/crop-insurance', k: 'guide' },
   del: { t: 'Delhi order of 18 July 2026', by: 'Revenue Department, Delhi', u: 'https://revenue.delhi.gov.in/sites/default/files/revenue/important-news/order.pdf', k: 'official' },
   nag: { t: 'Nagaland prepares to start PMFBY', by: 'Morung Express', u: 'https://morungexpress.com/agri-dept-conducts-awareness-programme-on-pmfby', k: 'news' },
+  forest: { t: 'Maharashtra rules on wild animal damage, 30 January 2024, rule 8, checked 29 December 2026', by: 'Revenue and Forest Department, copy on LegitQuest', u: 'https://www.legitquest.com/act/maharashtra-payment-of-compensation-for-loss-injury-or-damage-caused-by-wild-animals-rules-2023/f301', k: 'guide' },
   rates: { t: 'Revised relief rates, 7 Dec 2026', by: 'Prahaar, also reported by Sakal and News18 Marathi', u: 'https://www.prahaar.in/2026/12/07/maharashtra-farmer-crop-damage-compensation-new-rates-2026/', k: 'news' },
   sdrf: { t: 'New relief rates, Maharashtra GR of 7 Dec 2026', by: 'HumAinOne (independent guide)', u: 'https://humainone.in/maharashtra/nuksan-bharpai-new-rates-2026/', k: 'guide' }
 };
@@ -82,8 +83,9 @@ export function doors({ state = 'mh', cause = 'hail', pct = 0, acres = 0, crop =
   const ha = Math.min(2, acres * .404686), // relief is paid for 2 hectares at most
     w = water || CROPS[crop]?.w || 'irrigated';
   if (state !== 'mh' && pct > 33 && (LOCAL.includes(cause) || cause === 'flood')) Object.assign(rel, { s: 'check', why: 'relNat', amount: Math.round(ha * RATES[w]), rate: RATES[w], ha: Math.round(ha * 100) / 100, water: w, src: ['nat'] });
+  else if (state !== 'mh' && cause === 'animal') Object.assign(rel, { s: 'check', why: 'relForestO', src: [], forest: 2 });
   else if (state !== 'mh') Object.assign(rel, { s: pct > 33 ? 'check' : 'closed', why: pct > 33 ? 'relOther' : 'under33' });
-  else if (cause === 'animal') Object.assign(rel, { s: 'closed', why: 'relAnimal' });
+  else if (cause === 'animal') Object.assign(rel, { s: 'open', why: late ? 'relForestLate' : 'relForest', src: ['forest'], forest: 1 }); // a separate law: the forest department pays, with no 33% line
   else if (pct > 33) Object.assign(rel, { s: 'open', why: 'over33', amount: Math.round(ha * RATES[w]), rate: RATES[w], ha: Math.round(ha * 100) / 100, water: w });
   else Object.assign(rel, { s: 'closed', why: 'under33' });
   const best = scheme && rel.s !== 'closed' ? 'relief' : ins.s === 'open' ? 'insurance' : rel.s === 'open' ? 'relief' : ins.s === 'check' ? 'insurance' : rel.s === 'check' ? 'relief' : 'none';
