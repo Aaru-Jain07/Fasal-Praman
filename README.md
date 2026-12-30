@@ -330,6 +330,10 @@ test/                  rule tests and the browser walk-through
 
 </details>
 
+## 🤝 How AI was used
+
+We used Claude (Anthropic) to write much of the code, check rules and prepare drafts. Our team chose the problem, directed the features and tested the result. This working prototype was made before the 24-hour finale. No AI decides money in the app: every amount comes from a fixed rule with its source.
+
 **Privacy:** photos and reports stay in the farmer's browser. The live pages send only a location or village name to their sources.
 
 **Credits:** Baloo 2 and Mukta by Ek Type (SIL OFL 1.1), villages from PMGSY open data (Ministry of Rural Development, GODL-India). Full list in [THIRD_PARTY.md](THIRD_PARTY.md).
