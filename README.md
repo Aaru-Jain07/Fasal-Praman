@@ -35,6 +35,8 @@
 
 ## ▶ Judge's 5-minute tour
 
+**Short on time?** Press **Report crop damage** on the first screen, even while the short film is playing. It opens the farmer's first question.
+
 1. **The night.** Scroll the landing page: one field, from 16:30 through the 02:14 hail to the finished report at 09:30. Click once for sound.
 2. **Open the demo.** Bujji the scarecrow explains the sample village: 14 steps as the farmer, then 13 steps as the village officer. Switching the menu to **Village officer** starts the officer tour directly. Press **Next**, or **Play by itself** to watch both sides without pressing anything. [Start it here](https://fasal-praman.vercel.app/#tour). To explore alone, press **Skip** and follow the steps below.
 3. **Replay the night.** Drag through the storm hour by hour.
