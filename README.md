@@ -328,6 +328,7 @@ public/js/sync.js      locks a report and sends it between two phones
 public/geo/            borders and village lists, one small file per district
 public/js/daylight.js  light for every hour of the day
 public/js/sound.js     breeze, birds, bells, pump, rain, hail and clicks, made in code
+public/js/voice.js     listening to the farmer on every kind of phone, with the keyboard mic as backup
 public/js/i18n.js      Marathi, Hindi, English
 public/sw.js           offline use after the first visit
 api/alerts.js          Vercel function for SACHET alerts
