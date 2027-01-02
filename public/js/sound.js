@@ -23,7 +23,7 @@ export function bell(){if(!AU.on)return;const C=AU.ctx,t0=C.currentTime;[392,493
 export function whoosh(){if(!AU.on)return;const C=AU.ctx,t0=C.currentTime,s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();const b=C.createBuffer(1,C.sampleRate*.8,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;s.buffer=b;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(300,t0);f.frequency.exponentialRampToValueAtTime(3000,t0+.5);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.25,t0+.25);g.gain.linearRampToValueAtTime(0,t0+.7);s.connect(f).connect(g).connect(AU.m);s.start(t0)}
 
 export function tone(f=660,v=.05,l=.12){if(!AU.on)return;const C=AU.ctx,t=C.currentTime,o=C.createOscillator(),g=C.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0004,t+l);o.connect(g).connect(AU.m);o.start(t);o.stop(t+l+.02)}
-export function setSound(on){if(on&&!init())return;AU.on=on;store.set('fp_snd',on?'1':'0');if(AU.ctx){if(on)AU.ctx.resume();AU.m.gain.setTargetAtTime(on?.9:0,AU.ctx.currentTime,.3)}AU.cb.forEach(f=>f(on))}
+export function setSound(on){if(on&&!init())return;AU.on=on;store.set('fp_snd',on?'1':'0');if(AU.ctx){if(on&&!AU.hold)AU.ctx.resume();AU.m.gain.setTargetAtTime(on?.9:0,AU.ctx.currentTime,.3)}AU.cb.forEach(f=>f(on))}
 // A soft breeze everywhere: two slow swells over the wind and leaf beds, with a bird now and then by day.
 // The village: every voice is worked out once as a short recording, then played softly from somewhere around the listener, through one shared outdoor echo.
 const VO={
@@ -55,4 +55,7 @@ export function ambience(E,scene){if(!AU.on)return;const t=AU.ctx.currentTime,q=
  if(t>nv){if(nv){const h=((E.h??12)%24+24)%24,yard=near==='yard'?3:1;let x=null;if(day)x=pick([['koel',3,.055],['cowbell',3*yard,.05],['temple',h<9||h>16?2.2:.5,.05],['moo',.8*yard,.07],['rooster',h<9?2.4:.15,.035]]);else if(E.night>.5&&E.storm<.7)x=pick([['frog',4,.05],['owl',2,.05],['dog',1.2,.03]]);if(x)say_(x[0],x[2])}nv=t+5+Math.random()*8}}
 // clicks: a small wooden tick, softer for fields, lower for closing
 export function click(kind){if(!AU.on)return;const C=AU.ctx,t=C.currentTime,n=C.createBufferSource(),b=C.createBuffer(1,C.sampleRate*.03|0,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);n.buffer=b;const f=C.createBiquadFilter(),g=C.createGain();f.type='bandpass';f.Q.value=3.5;f.frequency.value=kind==='soft'?900:kind==='nav'?1500:2100;g.gain.value=kind==='soft'?.10:.22;n.connect(f).connect(g).connect(AU.m);n.start(t);const o=C.createOscillator(),h=C.createGain();o.frequency.setValueAtTime(kind==='nav'?330:kind==='soft'?220:460,t);o.frequency.exponentialRampToValueAtTime(kind==='nav'?220:300,t+.06);h.gain.setValueAtTime(.05,t);h.gain.exponentialRampToValueAtTime(.0004,t+.08);o.connect(h).connect(AU.m);o.start(t);o.stop(t+.1)}
-document.addEventListener('visibilitychange',()=>{if(AU.ctx&&AU.on)document.hidden?AU.ctx.suspend():AU.ctx.resume()});
+document.addEventListener('visibilitychange',()=>{if(AU.ctx&&AU.on)document.hidden||AU.hold?AU.ctx.suspend():AU.ctx.resume()});
+
+// all sound of the page stops while the mic is open
+export function hush(on){AU.hold=on;if(AU.ctx)on?AU.ctx.suspend():AU.on&&!document.hidden&&AU.ctx.resume()}

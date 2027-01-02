@@ -6,6 +6,7 @@ import * as P from './photo.js';
 import * as N from './live.js';
 import { qrSvg } from './qr.js';
 import { STATES, DEVA, districts, villages, stateMap, stateAt, scheme } from './state.js';
+import { hearMe } from './voice.js';
 import { t, getLang, setWords } from './i18n.js';
 import * as A from './after.js';
 import * as Y from './sync.js';
@@ -212,7 +213,7 @@ const moreBox = r => { const m = r.more || {}, d = r.sealed ? 'disabled' : '', n
 const forBox = r => r.demo ? '' : `<div class="bx"><b>${t('fo_t')}</b><div class="chips">${[['', 'fo_me'], ['1', 'fo_nb']].map(([v, l]) => `<button class="chip ${!!r.helper === !!v ? 'on' : ''}" data-a="fo" data-v="${v}" ${r.sealed ? 'disabled' : ''}>${t(l)}</button>`).join('')}</div>${r.helper ? `<div class="find"><input id="fo-n" maxlength="60" autocomplete="off" placeholder="${esc(t('fo_nm'))}" aria-label="${esc(t('fo_nm'))}" value="${esc(r.nb ? r.farmer : '')}" ${r.sealed ? 'disabled' : ''}></div><label class="ck1"><input type="checkbox" id="fo-ok" ${r.okd ? 'checked' : ''} ${r.sealed ? 'disabled' : ''}><span>${t('fo_ok')}</span></label>` : ''}</div>`;
 const sealBtn = r => r.sealed ? `<button class="chip" data-a="vseal" data-id="${esc(r.id)}">${t('check')}</button>` : `<span class="dim">${t('nose')}</span>`;
 const farm = r => `<div class="bx"><div class="hd"><b>${esc(r.farmer)}</b>${tl(r)}</div><p>${crop(r)}, ${ac(r)}, ${pct(r)}%, ${esc(V(r, 'survey') || `${t('f_survey')} ${t('sv_add')}`)}</p><p class="${wit(r).s === 'alone' ? 't-amber' : 't-ok'}">${wit(r).n} ${t('sf_n')}</p>${flagM(r)}<div class="chips"><a class="chip" href="#report" data-id="${esc(r.id)}" data-step="5">${t('open')}</a>${sealBtn(r)}${delBtn(r)}</div></div>`;
-const micOk = r => TOP && (window.SpeechRecognition || window.webkitSpeechRecognition) && !r.sealed;
+const micOk = r => !r.sealed;
 const goNext = n => `<a class="btn mt" href="#report" data-step="${n}">${t('next')}: ${t('st' + n)}</a>`;
 const S = {
   1: r => `<h1>${t('s1_t')}</h1>${micOk(r) ? `<button class="btn mic" data-a="mic">${icon(1)}<span>${t('mic')}</span></button><p class="note">${t('mic_or')}</p>` : ''}<textarea id="r-text" rows="3" placeholder="${esc(t('s1_ph'))}" ${r.sealed ? 'readonly' : ''}>${esc(r.text)}</textarea><p class="marked dv" id="r-mark"></p><div id="r-ask"></div><dl class="facts" id="r-facts"></dl>${forBox(r)}${moreBox(r)}${goNext(2)}`,
@@ -241,7 +242,7 @@ function s1(edit) {
   a.innerHTML = `<div class="bx ask"><small>${t('s1_q')}: ${E.NEED.filter(k => !r.facts[k]).length}</small><h3>${t('q_' + m)}</h3><p class="note">${t('y_' + m)}</p>${CHO[m] ? `<div class="chips">${CHO[m]().map(v => `<button class="chip" data-a="ans" data-k="${m}" data-v="${v}">${val(m, v)}</button>`).join('')}</div>` : `<form data-k="${m}" class="find"><input id="r-ans" ${m === 'time' ? 'type="time"' : m === 'area' ? 'type="number" step="0.01" min="0.01" max="500"' : 'maxlength="20"'} aria-label="${t('q_' + m)}" required><button class="btn sm">${t('save')}</button></form>${m === 'time' ? `<p class="note">${t('ab_t')}</p><div class="chips">${['20:00', '22:00', '00:00', '02:00', '04:00', '16:00'].map(v => `<button class="chip" data-a="ans" data-k="time" data-v="${v}">${t('ab_' + v.slice(0, 2))}</button>`).join('')}</div>` : ''}`}</div>`;
 }
 function answer(k, v) { if (k === 'area') v = Math.round(+v * 100) / 100; if (!v) return; cur.facts[k] = { v, a: 1 }; if (k === 'time') cur.event = E.lastAt(v, cur.created); save(); s1(); tone(620, .05); }
-let rec = null; function mic(b) { const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (rec) { rec.stop(); return; } rec = new R(); rec.lang = LOC[getLang()]; rec.interimResults = true; const base = $('#r-text').value ? $('#r-text').value + ' ' : ''; b.classList.add('on'); const lb = b.querySelector('span') || b; lb.textContent = t('mic_on'); rec.onresult = e => { const x = $('#r-text'); if (x) { x.value = base + [...e.results].map(q => q[0].transcript).join(' '); s1(true); } }; rec.onerror = () => toast(t('mic_no')); rec.onend = () => { rec = null; if (b.isConnected) { b.classList.remove('on'); lb.textContent = t('mic'); } }; rec.start(); }
+function mic(b) { hearMe(v => { const x = $('#r-text'); if (x) { x.value = (x.value ? x.value.trim() + ' ' : '') + v; s1(true); } }, { from: b }); }
 
 /* ---------- step 2: squares over the painted field ---------- */
 function s2() { const el = $('#r-sq'), g = $('#grid3d'); g.hidden = false; if (cur.sealed) el.innerHTML = cur.cells.map(v => `<button disabled aria-pressed="${!!v}"></button>`).join(''); else { hist = []; squares(el, cur.cells, () => { save(); s2t(); }); el.onstroke = null; } s2t(); }
