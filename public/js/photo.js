@@ -18,5 +18,7 @@ export function gridScore(g) {
   const rings = Array.from({ length: 13 }, () => []), top = new Float64Array(13), near = a => Math.min(a & 31, -a & 31); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x < 128 ? x : x - N, v = y < 128 ? y : y - N, q = Math.hypot(u, v); if (q < 26 || q >= 130) continue; const k = (q - 26) >> 3, i = y * N + x, p = re[i] * re[i] + im[i] * im[i]; rings[k].push(p); if (near(u) <= 2 && Math.abs(v) <= 2 || near(v) <= 2 && Math.abs(u) <= 2 || near(u) <= 1 && near(v) <= 1) continue; if (p > top[k]) top[k] = p; } // the skipped points are the 8 x 8 blocks of JPEG itself
   return Math.max(...rings.map((a, k) => { a.sort((x, y) => x - y); return top[k] / (a[a.length >> 1] + 1e-3); }));
 }
+// a photo that does not count yet: the same as another one, too dark, blurred, or not what was asked. The farmer can keep it after two tries; the officer is told
+export const bad = p => !p || !!p.dup || !p.keep && (!!p.wrong || p.q === 'p_dark' || p.q === 'p_blur');
 // metres between two places
 export const metres = ([a, b], [c, d]) => { const q = Math.PI / 180, h = Math.sin((c - a) * q / 2) ** 2 + Math.cos(a * q) * Math.cos(c * q) * Math.sin((d - b) * q / 2) ** 2; return 12742e3 * Math.asin(Math.sqrt(h)); };

@@ -10,7 +10,7 @@
 
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
 ![Rule tests](https://img.shields.io/badge/rule%20tests-40-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-297-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-309-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -30,7 +30,7 @@
 | **Why we made it** | In 2026-27 Maharashtra pays crop insurance once, on the average yield of the area, so a claim for one field may not be paid. Government relief can pay, but it needs a panchnama and more than 33% loss. In other states the rules differ again. Many farmers do not know this, and some do not get the money because e-KYC or Farmer ID is not done. |
 | **What is different** | It checks what could stop the money, like e-KYC, Farmer ID or the name on the 7/12 · It tells the farmer whether to ask for insurance or relief in his own state, and shows the rule · It keeps track until the money comes and writes reminder letters · The officer can call everyone with missing papers to one camp |
 | **Real connections** | Open-Meteo weather · live hail risk for all 785 districts · NASA satellite pictures · NDMA official alerts · OpenStreetMap · Google Maps routes · WhatsApp |
-| **Runs on** | Any laptop or phone. The pictures are drawn as lines on a plain 2D canvas, so no graphics card is needed. The site itself is under 1 MB. A village list loads only when its district is chosen (180 KB at most). |
+| **Runs on** | Any laptop or phone. The pictures are drawn as lines on a plain 2D canvas, so no graphics card is needed. The site itself is under 1 MB. The photo checker is 8.8 MB, loaded once when a farmer starts a report and then kept on the phone. A village list loads only when its district is chosen (180 KB at most). |
 | **Honest limits** | It prepares a claim and does not file one. Officers do not have an official sign-in yet. [Full list ↓](#-what-is-real-and-what-is-not-yet) |
 
 ## ▶ Judge's 5-minute tour
@@ -79,7 +79,8 @@ The artists of this tradition are the Warli people. We are students who drew the
 |---|---|
 | 🗣️ **Tell** | Speak or type in Marathi, Hindi, English or a mix. The app picks out the crop, cause, time, area and survey number, and asks for anything that is missing. |
 | 🌾 **Count** | The field is 100 squares. Tap or drag the flattened ones. |
-| 📷 **Photos** | Four guided photos. Each is checked for blur, darkness, repeats and location, then sealed. |
+| 📷 **Photos** | Four guided photos, each with a picture of what to take. Each is checked for blur, darkness, repeats and location, then sealed. |
+| 🔎 **Right photo only** | A small ready-made model on the phone looks at what is in the photo. A tree, a house, a person or a room is not taken as a field. After two tries the farmer can say the photo is right, and the officer is told. No photo is sent anywhere for this check. |
 | 🚪 **Where to ask** | Insurance or relief for the farmer's own state, with the reason, an estimate and a link to the rule. Also what the loss is worth at your own yield and price. |
 | 📄 **Report** | Report, letter to the tahsildar, WhatsApp, print or PDF, calendar reminder, read aloud, signed QR card. |
 | ⛈️ **Sky watch** | Hail risk for seven days, official alerts, and notifications while the site is open. |
@@ -133,7 +134,7 @@ flowchart LR
     L[Landing wall] --> S[Sign-in] --> C[The app<br>farmer · officer]
     C --> EN[engine.js<br>facts · clock · where to ask · seal]
     C --> FD[field.js<br>risk · neighbours · queue · route · card]
-    C --> PH[photo.js<br>blur · repeats · GPS]
+    C --> PH[photo.js, sight.js<br>blur · repeats · GPS · right photo]
     EN --> ST[(This browser's storage)]
     C --> SM[state.js<br>states, districts, villages]
     SM --> GEO[(public/geo<br>one file per district)]
@@ -227,7 +228,7 @@ flowchart TD
   X -->|no| Z[Relief: closed.<br>Still report the loss]
 ```
 
-No AI decides anything here. `public/js/engine.js` is plain rules, and the same file runs on the landing page, in the app and in the tests.
+No AI decides the damage, the money or where to ask. A small vision model only checks that each photo shows what was asked, and the farmer can overrule it. `public/js/engine.js` is plain rules, and the same file runs on the landing page, in the app and in the tests.
 
 ## 🌐 Live connections
 
@@ -255,7 +256,7 @@ The official alerts and sending to an officer need the Vercel functions, so they
 
 **Turn on sending between phones (free):** in Vercel, open the project, then Storage, choose Upstash for Redis, create a database and connect it to this project. Vercel adds the keys by itself. Then redeploy.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 297 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 309 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
@@ -277,6 +278,7 @@ The official alerts and sending to an officer need the Vercel functions, so they
 - The hail risk level is our own simple rule on forecast data. Official warnings come first.
 - "Storm proof" shows whether neighbours agree. A farm that stands alone is marked for a closer look, never as false.
 - Village lists come from the PMGSY habitation data. Some places are missing or spelled differently, so search by name also works. District borders are from December 2023.
+- The photo checker can be wrong. On 155 mixed photos the phone version made the same decisions as the full model. In a wider test it took 0 of 10 tree photos, 0 of 19 houses and 0 of 200 rooms as a field, and all 5 farmers' maize field photos we had. We have not tested it on photos from Indian fields yet.
 - Voice typing in the browser is unreliable on newer iPhones because of an open Safari fault (bugs.webkit.org 321436). The keyboard mic is the backup.
 - Reading aloud and speaking depend on the voices installed on the phone. If there is no Marathi voice, the Hindi one is used.
 - Names, fields and the demo weather are sample data.
@@ -328,6 +330,8 @@ public/js/sync.js      locks a report and sends it between two phones
 public/geo/            borders and village lists, one small file per district
 public/js/daylight.js  light for every hour of the day
 public/js/sound.js     breeze, birds, bells, pump, rain, hail and clicks, made in code
+public/js/sight.js     what is in the photo: runs the small vision model in its own thread, with a short WebAssembly part for speed
+public/model/sight.bin TinyCLIP ViT-8M/16 image weights in 8-bit numbers, and about a hundred sentences already turned into numbers
 public/js/voice.js     listening to the farmer on every kind of phone, with the keyboard mic as backup
 public/js/i18n.js      Marathi, Hindi, English
 public/sw.js           offline use after the first visit
@@ -344,4 +348,4 @@ We used Claude (Anthropic) to write much of the code, check rules and prepare dr
 
 **Privacy:** photos and reports stay in the farmer's browser. The live pages send only a location or village name to their sources.
 
-**Credits:** Baloo 2 and Mukta by Ek Type (SIL OFL 1.1), villages from PMGSY open data (Ministry of Rural Development, GODL-India). Full list in [THIRD_PARTY.md](THIRD_PARTY.md).
+**Credits:** TinyCLIP by Microsoft (MIT), Baloo 2 and Mukta by Ek Type (SIL OFL 1.1), villages from PMGSY open data (Ministry of Rural Development, GODL-India). Full list in [THIRD_PARTY.md](THIRD_PARTY.md).
