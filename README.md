@@ -10,7 +10,7 @@
 
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
 ![Rule tests](https://img.shields.io/badge/rule%20tests-40-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-260-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-277-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -98,6 +98,7 @@ The artists of this tradition are the Warli people. We are students who drew the
 | 📍 **Distance and screen check** | If two photos were taken more than 500 m apart, or one looks like a photo of a screen, the farmer and the officer see a line about it. It is a warning only and never stops a report. |
 | ⚖️ **Two counts differ** | If the officer's count and the farmer's count fall on two sides of 33%, the farmer's plan shows it first and opens a ready letter asking to count again together. |
 | 🗣️ **Local names** | Outside Maharashtra the app says lekhpal, patwari, talati or village officer instead of talathi, and land record instead of 7/12. |
+| 📶 **No network** | After the first visit the app opens and makes a full report with photos without any network. The report stays on the phone, the first page shows it is not sent yet, and it goes to the officer by itself when the app is open and the network is back. |
 | 📐 **Bigha and kattha** | Land can be given in acre, bigha or kattha. The size changes with the state (12 states), the app shows the acres, and the farmer is asked to check the land paper. |
 | 🔍 **Careful near 33%** | When the big squares give 28 to 40%, the 100 small squares open for one more check. The same photo twice is not accepted, and a sealed report cannot be edited. |
 | 🗑️ **Delete and fresh start** | Both sides can delete a report; the app asks first. Without an account every new visit starts empty, and older reports open from a small link in Reports. |
@@ -253,7 +254,7 @@ The official alerts and sending to an officer need the Vercel functions, so they
 
 **Turn on sending between phones (free):** in Vercel, open the project, then Storage, choose Upstash for Redis, create a database and connect it to this project. Vercel adds the keys by itself. Then redeploy.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 260 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 277 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
