@@ -6,7 +6,8 @@ const KEEP = 60 * 86400, MAX = { f: 120_000, o: 60_000, p: 4_000_000 }, sha = s 
 
 // Upstash Redis over plain HTTPS: pipeline([['HGET', …], …]) -> results in order
 export function upstash(env = process.env) {
-  const u = env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL, k = env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN; if (!u || !k) return null;
+  // Vercel may put a prefix of its own before these names, and the address and the key must come from the same database
+  const all = Object.keys(env), hit = [['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'], ['KV_REST_API_URL', 'KV_REST_API_TOKEN']].flatMap(([x, y]) => all.filter(n => n === x || n.endsWith('_' + x)).map(n => [env[n], env[n.slice(0, -x.length) + y]])).find(([x, y]) => x && y); if (!hit) return null; const [u, k] = hit.map(x => x.trim());
   return async cmds => { const r = await fetch(u.replace(/\/$/, '') + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + k, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds), signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error('store ' + r.status); return (await r.json()).map(x => { if (x.error) throw new Error('store'); return x.result; }); };
 }
 async function body(req) { if (req.body !== undefined) return typeof req.body === 'string' ? JSON.parse(req.body) : req.body; let s = '', n = 0; for await (const c of req) { n += c.length; if (n > 4_400_000) throw new RangeError('big'); s += c; } return JSON.parse(s); }
