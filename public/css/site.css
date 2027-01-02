@@ -193,4 +193,5 @@ body[data-view=console] #bujji{right:0}body[data-view=console] #bot{height:70px;
 #rmap .pin{z-index:1}#rmap .pin.on{z-index:2}.zm{z-index:3}@media(max-width:899px){.mo{font-size:13px;padding:4px 10px;max-width:58%;left:6px;bottom:6px}}
 #rmap .pd{position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:var(--ink)}
 #rmap .pl{position:absolute;left:0;top:-1px;height:2px;background:var(--ink);transform-origin:0 50%}#rmap .pd{z-index:1;pointer-events:none}
+#easy .nx:disabled{opacity:1;background:#d9dcf3;color:var(--ink)}#ez-pv[hidden]{display:none}
 #print{display:none}@media print{body>*:not(#print){display:none!important}html,body{background:#fff;color:#000}#print{display:block!important}#print pre{white-space:pre-wrap;font:12pt/1.5 var(--bf)}#print .row{display:flex;gap:12px;flex-wrap:wrap}#print img{width:30%}#print .qr{width:45mm}#print .pb{break-after:page}*{print-color-adjust:exact}}
