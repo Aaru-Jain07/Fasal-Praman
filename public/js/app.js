@@ -2,6 +2,7 @@
 import * as E from './engine.js';
 import { createWarli, spot } from './warli.js';
 import { icon } from './icons.js';
+import { trail } from './state.js';
 import { t, apply, setLang, getLang, onLang } from './i18n.js';
 import { AU, setSound, ambience, thunder, bell, whoosh, tone, click, setNear } from './sound.js';
 import { STORY, openConsole, closeConsole, initConsole, bujji, sid, newVisit } from './console.js';
@@ -93,8 +94,8 @@ if ('serviceWorker' in navigator && window.top === window && location.protocol =
 
 /* ---------- landing demos, all on the real engine ---------- */
 export function squares(el, cells, onChange) { // drag to paint; keyboard works because every square is a button
-  el.innerHTML = Array.from({ length: 100 }, (_, i) => `<button type="button" aria-pressed="${!!cells[i]}" aria-label="${(i / 10 | 0) + 1}, ${i % 10 + 1}"></button>`).join(''); let v = null; const set = (b, x) => { const i = [...el.children].indexOf(b); if (i < 0 || !!cells[i] === x) return; cells[i] = x ? 1 : 0; b.setAttribute('aria-pressed', x); tone(x ? 300 : 440, .04); onChange(cells); };
-  el.onpointerdown = e => { const b = e.target.closest('button'); if (!b) return; v = b.getAttribute('aria-pressed') !== 'true'; el.dispatchEvent(new Event('stroke')); set(b, v); try { el.setPointerCapture(e.pointerId); } catch (x) { } }; el.onpointermove = e => { if (v === null) return; const b = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.sq button'); if (b && el.contains(b)) set(b, v); }; el.onpointerup = el.onpointercancel = () => { v = null; }; el.onclick = e => { if (e.detail === 0) { const b = e.target.closest('button'); if (b) { el.dispatchEvent(new Event('stroke')); set(b, b.getAttribute('aria-pressed') !== 'true'); } } };
+  el.innerHTML = Array.from({ length: 100 }, (_, i) => `<button type="button" aria-pressed="${!!cells[i]}" aria-label="${(i / 10 | 0) + 1}, ${i % 10 + 1}"></button>`).join(''); let v = null, at = null; const set = (b, x) => { const i = [...el.children].indexOf(b); if (i < 0 || !!cells[i] === x) return; cells[i] = x ? 1 : 0; b.setAttribute('aria-pressed', x); tone(x ? 300 : 440, .04); onChange(cells); };
+  el.onpointerdown = e => { const b = e.target.closest('button'); if (!b) return; v = b.getAttribute('aria-pressed') !== 'true'; at = { x: e.clientX, y: e.clientY }; el.dispatchEvent(new Event('stroke')); set(b, v); try { el.setPointerCapture(e.pointerId); } catch (x) { } }; el.onpointermove = e => { if (v === null) return; const q = { x: e.clientX, y: e.clientY }; trail(at || q, q, (x, y) => { const b = document.elementFromPoint(x, y)?.closest?.('.sq button'); if (b && el.contains(b) && (b.getAttribute('aria-pressed') === 'true') !== v) set(b, v); }); at = q; }; el.onpointerup = el.onpointercancel = () => { v = null; }; el.onclick = e => { if (e.detail === 0) { const b = e.target.closest('button'); if (b) { el.dispatchEvent(new Event('stroke')); set(b, b.getAttribute('aria-pressed') !== 'true'); } } };
 }
 function sqText() { const n = land.cells.filter(Boolean).length; $('#sqn').textContent = n + '%'; $('#sqv').textContent = t(n > 33 ? 'over33' : 'under33'); $('#sqv').className = 'verdict' + (n > 33 ? '' : ' warn'); slip(n); }
 squares($('#sqL'), land.cells, c => { W?.setDamage(c); sqText(); });

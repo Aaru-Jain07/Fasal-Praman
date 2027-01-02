@@ -448,6 +448,7 @@ const D = {
   ag_wa: ["Ask the farmer on WhatsApp", "किसान से WhatsApp पर माँगें", "शेतकऱ्याकडे WhatsApp वर मागा"],
   ag_msg: ["{who}, photo {n} of your crop loss report is not clear. Please take only that photo again: {link}", "{who}, आपकी फ़सल नुकसान रिपोर्ट की फ़ोटो {n} साफ़ नहीं है. सिर्फ़ वही फ़ोटो दोबारा लें: {link}", "{who}, तुमच्या पीक नुकसान अहवालातील फोटो {n} स्पष्ट नाही. फक्त तोच फोटो पुन्हा घ्या: {link}"],
   ag_none: ["This report is not on this phone.", "यह रिपोर्ट इस फ़ोन में नहीं है.", "हा अहवाल या फोनमध्ये नाही."],
+  pf_rec: ["Ask to count again together", "मिलकर दोबारा गिनने को कहें", "एकत्र पुन्हा मोजायला सांगा"], pf_recb: ["The officer's count and yours are on two sides of 33%. This decides the money. The app writes the letter.", "अधिकारी की गिनती और आपकी गिनती 33% के दो तरफ़ हैं. पैसा इसी से तय होता है. ऐप चिट्ठी लिख देगा.", "अधिकाऱ्यांची आणि तुमची मोजणी 33% च्या दोन बाजूंना आहे. पैसे यावरच ठरतात. ॲप पत्र लिहून देते."],
   pf_again: ["Take photo {n} again", "फ़ोटो {n} दोबारा लें", "फोटो {n} पुन्हा घ्या"],
   pf_againb: ["The officer could not see it clearly.", "अधिकारी को यह साफ़ नहीं दिखी.", "अधिकाऱ्यांना तो स्पष्ट दिसला नाही."],
   ty_retake: ["Photo taken again", "दोबारा ली गई फ़ोटो", "पुन्हा घेतलेला फोटो"],
@@ -481,7 +482,11 @@ const D = {
 };
 const IX = { en: 0, hi: 1, mr: 2 }; let lang = 'en'; try { lang = localStorage.getItem('fp_lang') || ''; } catch (e) { } // first visit: the phone's own language
 if (!lang) lang = (navigator.languages || [navigator.language || '']).map(x => x.slice(0, 2)).find(x => x in IX); if (!(lang in IX)) lang = 'en';
-export const t = k => { const v = D[k]; return v ? v[IX[lang]] || v[0] : k; };
+// the village officer and the land paper have other names outside Maharashtra
+let place = null; const OFC = { uttarpradesh: 'lekhpal', uttarakhand: 'lekhpal', gujarat: 'talati' }, NORTH = ['punjab', 'haryana', 'himachalprad', 'rajasthan', 'madhyaprades', 'chhattisgarh', 'jammukashmir', 'ladakh', 'delhi', 'chandigarh', 'bihar', 'jharkhand'], HI = { lekhpal: 'लेखपाल', talati: 'तलाटी', patwari: 'पटवारी' };
+export const setWords = sc => { place = !sc || sc === 'maharashtra' ? null : { en: OFC[sc] || (NORTH.includes(sc) ? 'patwari' : 'village officer'), hi: HI[OFC[sc] || (NORTH.includes(sc) ? 'patwari' : '')] || 'गाँव के अधिकारी', land: sc !== 'gujarat' }; };
+const said = s => { if (!place || lang === 'mr') return s; s = lang === 'hi' ? s.replace(/ ?\(तलाठी\)/g, '').replace(/तलाठी( या पटवारी)?/g, place.hi) : s.replace(/ ?\(talathi\)/g, '').replace(/talathi( or patwari)?/g, place.en).replace(/Talathi/g, place.en[0].toUpperCase() + place.en.slice(1)); return place.land ? lang === 'hi' ? s.replace(/7\/12( काग़ज़| उतारा)?/g, 'ज़मीन के काग़ज़') : s.replace(/7\/12( paper| extract)?/g, 'land record') : s; };
+export const t = k => { const v = D[k]; return v ? said(v[IX[lang]] || v[0]) : k; };
 export const getLang = () => lang; const subs = [];
 export const onLang = f => subs.push(f);
 export function apply(root = document) { root.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); }); root.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = t(e.dataset.tp); }); }

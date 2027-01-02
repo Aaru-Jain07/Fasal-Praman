@@ -3,7 +3,8 @@
 // It fills the same report as the full app, so nothing is lost if somebody opens the details later.
 import * as E from './engine.js';
 import * as Y from './sync.js';
-import { t, getLang, setLang } from './i18n.js';
+import { t, getLang, setLang, setWords } from './i18n.js';
+import { trail } from './state.js';
 import { store, esc, toast, val, rupee } from './app.js';
 const $ = s => document.querySelector(s), H = 36e5, LOC = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN' }, SR = () => window.top === window && (window.SpeechRecognition || window.webkitSpeechRecognition);
 const g = (s, w = 2.6) => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`, cloud = '<path d="M13 27a8 8 0 0 1 1-16 10 10 0 0 1 19 2 7 7 0 0 1 2 14Z" fill="#fff"/>', red = '#d5283f', yel = '#ffd04a';
@@ -68,7 +69,7 @@ function done() {
   <button class="ezb main nx ezfull" data-e="full"><span>${t('ez_full')}<small>${t('ez_fullb')}</small></span></button><a class="ezb" id="ez-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(X.letter(r()))}"><span>${t('ez_send')}</span></a><a class="ezb" href="tel:14447">${g(PIC.call)}<span>${t('ez_call')}</span></a>${has('survey') ? '' : `<button class="ezb ezfm" data-e="fix:survey"><b>${t('f_survey')} ${t('sv_add')}</b><small>${t('ez_fixgo')}</small></button>`}${X.flags(r()).map(f => `<p class="ezq">${esc(f)}</p>`).join('')}${full ? '' : big('photos', 'cam', t('ez_addph'))}<button class="ezb" data-e="finish"><span>${t('ez_fin')}</span></button>`;
 }
 let more = 0, hw = 0;
-function draw(quiet) {
+function draw(quiet) { setWords(r()?.sc);
   const k = L()[i], n = k.startsWith('ph') ? +k[2] : -1, end = k === 'done' || k === 'odone', q = end ? ['', ''] : ask(k); if (r() && who !== 'again' && who !== 'before') { r().ez = k; X.save(); }
   box.innerHTML = `<div class="ezw"><header>${end && (k === 'odone' || r().sealed) || !i ? `<button class="ezbk" data-e="home">‹ ${t('nav_home')}</button>` : `<button class="ezbk" data-e="back">‹ ${t('back')}</button>`}<select class="lang" aria-label="Language">${[['mr', 'मराठी'], ['hi', 'हिंदी'], ['en', 'English']].map(([v, l]) => `<option value="${v}" ${getLang() === v ? 'selected' : ''}>${l}</option>`).join('')}</select><button class="ezx" data-e="home" aria-label="${esc(t('close'))}">×</button></header>
   <div class="ezd" role="progressbar" aria-valuemin="1" aria-valuemax="${L().length}" aria-valuenow="${i + 1}"><i style="width:${(i + 1) / L().length * 100}%"></i></div>
@@ -123,8 +124,9 @@ export function open(api, resume, role = 'farmer', at) {
     if (x.dataset.bf && x.files[0]) { $('#ez-h').textContent = '…'; fresh = await X.addBefore(x.files[0]) ? 1 : 0; if (box) { draw(1); speak(t(fresh ? 'bf_saved' : 'ez_noph')); } } if (x.dataset.ag && x.files[0]) { $('#ez-h').textContent = '…'; const ok = await X.addExtra(+x.dataset.ag, x.files[0]); if (box) { draw(1); speak(t(ok ? X.pend(r()).length ? 'ez_ok2' : 'ag_ok' : 'ez_noph')); } } if (x.dataset.ph && x.files[0]) { const n = +x.dataset.ph; $('#ez-h').textContent = '…'; await X.photo(n, x.files[0]); if (!box) return; draw(1); const p = r().photos[n]; speak(p?.scr && !p.dup ? t('ez_scr') : p?.q === 'p_good' ? t('ez_good') : p ? t(p.dup ? 'ez_dup' : p.q) : t('ez_noph')); if (p?.q === 'p_good' && !p.scr) setTimeout(() => box && L()[i] === 'ph' + n && go(), 1500); } });
   box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ez-in') { e.preventDefault(); act('next'); } });
   // big squares: tap or drag. Each one is four of the hundred small squares
-  let on = null; const cell = e => document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#ezf button'), paint = b => { const n = +b.dataset.n, x = n % 5 * 2, y = (n / 5 | 0) * 2; if (/fine$/.test(L()[i])) cells()[n] = on; else for (const q of [0, 1, 10, 11]) cells()[y * 10 + x + q] = on; b.setAttribute('aria-pressed', !!on); $('#ezp').textContent = pct(); $('#easy .nx').disabled = !pct() && who === 'farmer'; };
-  box.addEventListener('pointerdown', e => { const b = e.target.closest('#ezf button'); if (!b) return; b.releasePointerCapture?.(e.pointerId); on = b.getAttribute('aria-pressed') === 'true' ? 0 : 1; paint(b); }); box.addEventListener('pointermove', e => { if (on === null) return; const b = cell(e); if (b && (b.getAttribute('aria-pressed') === 'true') !== !!on) paint(b); }); const up = () => { if (on !== null) { on = null; X.save(); } }; box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
-  box.addEventListener('keyup', e => { const b = e.target.closest?.('#ezf button'); if (b && (e.key === 'Enter' || e.key === ' ')) { on = b.getAttribute('aria-pressed') === 'true' ? 0 : 1; paint(b); up(); } });
+  let on = null; let pt = null, down = 0; const cell = (x, y) => document.elementFromPoint(x, y)?.closest?.('#ezf button'), paint = b => { const n = +b.dataset.n, x = n % 5 * 2, y = (n / 5 | 0) * 2; if (/fine$/.test(L()[i])) cells()[n] = on; else for (const q of [0, 1, 10, 11]) cells()[y * 10 + x + q] = on; b.setAttribute('aria-pressed', !!on); $('#ezp').textContent = pct(); $('#easy .nx').disabled = !pct() && who === 'farmer'; };
+  box.addEventListener('pointerdown', e => { const b = e.target.closest('#ezf button'); if (!b) return; b.releasePointerCapture?.(e.pointerId); pt = { x: e.clientX, y: e.clientY }; down = Date.now(); on = b.getAttribute('aria-pressed') === 'true' ? 0 : 1; paint(b); }); box.addEventListener('pointermove', e => { if (on === null) return; const q = { x: e.clientX, y: e.clientY }; trail(pt, q, (x, y) => { const b = cell(x, y); if (b && (b.getAttribute('aria-pressed') === 'true') !== !!on) paint(b); }); pt = q; }); const up = () => { if (on !== null) { on = null; X.save(); } }; box.addEventListener('pointerup', up);
+  // keyboards and screen readers press without a finger on the glass
+  box.addEventListener('click', e => { const b = e.target.closest('#ezf button'); if (!b || Date.now() - down < 900) return; on = b.getAttribute('aria-pressed') === 'true' ? 0 : 1; paint(b); up(); }); box.addEventListener('pointercancel', up);
   draw();
 }
