@@ -115,9 +115,11 @@ function mark(part) { const x = r(); part ||= who === 'farmer' && !x?.sealed ? 1
 export const isOpen = () => !!box;
 // new data came in while the officer looks at a report
 export const refresh = () => { if (box && L()[i] === 'osee') draw(1); };
-export function close() { if (!box) return; clearTimeout(hw); window.speechSynthesis?.cancel(); rec?.abort?.(); rec = null; box.remove(); box = null; document.body.classList.remove('ez'); }
+// while the easy screens are open, the keyboard and screen readers stay out of the page behind them
+const behind = on => document.querySelectorAll('#console,#landing').forEach(e => { e.inert = on; });
+export function close() { if (!box) return; clearTimeout(hw); window.speechSynthesis?.cancel(); rec?.abort?.(); rec = null; box.remove(); box = null; document.body.classList.remove('ez'); behind(false); }
 export function open(api, resume, role = 'farmer', at) {
-  close(); X = api; who = role; more = 0; told.clear(); day = 0; back = 1; fix = 0; fresh = 0; i = at ? L().indexOf(at) : resume ? Math.max(0, L().indexOf(r().ez === 'hour' ? 'day' : r().ez)) : 0; box = document.createElement('div'); box.id = 'easy'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', t('ez_t')); document.body.append(box); document.body.classList.add('ez');
+  close(); X = api; who = role; more = 0; told.clear(); day = 0; back = 1; fix = 0; fresh = 0; i = at ? L().indexOf(at) : resume ? Math.max(0, L().indexOf(r().ez === 'hour' ? 'day' : r().ez)) : 0; box = document.createElement('div'); box.id = 'easy'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', t('ez_t')); document.body.append(box); document.body.classList.add('ez'); behind(true);
   box.addEventListener('pointerdown', noHand, true); box.addEventListener('scroll', noHand, { passive: true });
   box.addEventListener('click', e => { const f = e.target.closest('#ezf button'); if (f) return; if (e.target.closest('#ez-wa')) { r().sent = Date.now(); X.save(); } const b = e.target.closest('[data-e]'); if (b && !b.disabled) act(b.dataset.e, b); });
   box.addEventListener('change', async e => { const x = e.target; if (x.classList.contains('lang')) { setLang(x.value); draw(); } if (x.id === 'ez-st' && x.value) { X.setState(r(), x.value); refit(); go(); } if (x.id === 'ez-us' && x.value) { X.setState(r(), x.value); draw(1); }

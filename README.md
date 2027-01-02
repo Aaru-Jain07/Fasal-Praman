@@ -10,7 +10,7 @@
 
 ![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-1f6f43?style=for-the-badge)
 ![Rule tests](https://img.shields.io/badge/rule%20tests-40-b8410e?style=for-the-badge)
-![Browser checks](https://img.shields.io/badge/browser%20checks-277-b8410e?style=for-the-badge)
+![Browser checks](https://img.shields.io/badge/browser%20checks-284-b8410e?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-मराठी%20·%20हिंदी%20·%20English-e0ae4a?style=for-the-badge)
 ![Keys](https://img.shields.io/badge/API%20keys%20needed-0-1f6f43?style=for-the-badge)
 
@@ -254,7 +254,7 @@ The official alerts and sending to an officer need the Vercel functions, so they
 
 **Turn on sending between phones (free):** in Vercel, open the project, then Storage, choose Upstash for Redis, create a database and connect it to this project. Vercel adds the keys by itself. Then redeploy.
 
-**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 277 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
+**Browser walk-through (optional):** `node test/e2e.cjs` clicks through the whole site, 284 checks, including a farmer and an officer on two separate phones. It needs Playwright and Chrome.
 
 ## ✅ What is real, and what is not yet
 
